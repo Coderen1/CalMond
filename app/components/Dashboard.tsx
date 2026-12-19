@@ -10,6 +10,7 @@ import { PaymentStatus, STATUS_META, usePayments } from "@/lib/payments";
 import CalendarPanel from "./CalendarPanel";
 import CalendarView, { type CalEvent } from "./CalendarView";
 import PaymentsList from "./PaymentsList";
+import ExecutedToasts from "./ExecutedToasts";
 
 async function fetchCalendar(): Promise<CalendarItem[]> {
   const r = await fetch("/api/calendar");
@@ -105,6 +106,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      <ExecutedToasts payments={payments} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">

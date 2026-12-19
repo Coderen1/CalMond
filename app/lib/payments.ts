@@ -1,4 +1,5 @@
 "use client";
+import { useMemo } from "react";
 import { useAccount, useReadContract, useReadContracts } from "wagmi";
 import { PaymentStatus, type Payment } from "@shared/types";
 import { contractReady, monDayAbi, monDayAddress } from "./contract";
@@ -46,9 +47,14 @@ export function usePayments() {
     query: { enabled: enabled && idList.length > 0, refetchInterval: REFRESH_MS },
   });
 
-  const payments = (details.data ?? [])
-    .flatMap((r) => (r.status === "success" ? [r.result as unknown as Payment] : []))
-    .sort((a, b) => Number(a.executeAfter - b.executeAfter));
+  // details.data referansı veri değişmedikçe sabit (react-query structural sharing).
+  const payments = useMemo(
+    () =>
+      (details.data ?? [])
+        .flatMap((r) => (r.status === "success" ? [r.result as unknown as Payment] : []))
+        .sort((a, b) => Number(a.executeAfter - b.executeAfter)),
+    [details.data],
+  );
 
   return {
     payments,

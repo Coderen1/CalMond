@@ -1,7 +1,14 @@
 "use client";
-import { useEffect } from "react";
-import { useAccount, useSwitchChain, useWaitForTransactionReceipt, useWriteContract } from "wagmi";
-import { parseEther, parseEventLogs } from "viem";
+import { useEffect, useRef, useState } from "react";
+import {
+  useAccount,
+  useEstimateGas,
+  useGasPrice,
+  useSwitchChain,
+  useWaitForTransactionReceipt,
+  useWriteContract,
+} from "wagmi";
+import { encodeFunctionData, formatEther, parseEther, parseEventLogs } from "viem";
 import type { ParsedIntent } from "@/lib/intent";
 import { contractReady, monDayAbi, monDayAddress } from "@/lib/contract";
 import { explorerTx, monadTestnet } from "@/lib/chain";
@@ -22,14 +29,37 @@ type Props = {
 };
 
 export default function ScheduleButton({ intent, onScheduled }: Props) {
-  const { isConnected, chainId } = useAccount();
+  const { isConnected, chainId, address } = useAccount();
   const { switchChain } = useSwitchChain();
+
+  const executeAfter = BigInt(Math.floor(new Date(intent.executionTime).getTime() / 1000));
+  const args = intent.recipientAddress
+    ? ([intent.recipientAddress, executeAfter, executeAfter + BigInt(EXPIRY_WINDOW_SEC)] as const)
+    : null;
+  const value = toWei(intent.amount);
+  const canEstimate = contractReady && !!args && isConnected && chainId === monadTestnet.id;
+  // Monad gas limiti üzerinden ücret keser: tahmin ≈ cüzdanın koyacağı limit × gas fiyatı.
+  const gas = useEstimateGas({
+    to: monDayAddress ?? undefined,
+    data: args ? encodeFunctionData({ abi: monDayAbi, functionName: "schedulePayment", args }) : undefined,
+    value,
+    account: address,
+    chainId: monadTestnet.id,
+    query: { enabled: canEstimate },
+  });
+  const gasPrice = useGasPrice({ chainId: monadTestnet.id, query: { enabled: canEstimate } });
+  const fee = gas.data && gasPrice.data ? gas.data * gasPrice.data : null;
+  const [shownAt] = useState(() => Date.now());
+  const isPast = Number(executeAfter) * 1000 <= shownAt;
   const { writeContract, data: hash, isPending, error, reset } = useWriteContract();
   const receipt = useWaitForTransactionReceipt({ hash, chainId: monadTestnet.id });
 
   const receiptData = receipt.data;
+  const handled = useRef<string | null>(null);
   useEffect(() => {
     if (!receiptData || receiptData.status !== "success" || !onScheduled) return;
+    if (handled.current === receiptData.transactionHash) return; // her işlem bir kez
+    handled.current = receiptData.transactionHash;
     const [log] = parseEventLogs({ abi: monDayAbi, logs: receiptData.logs, eventName: "PaymentScheduled" });
     const id = (log?.args as { id?: bigint } | undefined)?.id;
     if (id !== undefined) onScheduled(id, receiptData.transactionHash);
@@ -66,19 +96,35 @@ export default function ScheduleButton({ intent, onScheduled }: Props) {
   }
 
   function submit() {
-    const executeAfter = BigInt(Math.floor(new Date(intent.executionTime).getTime() / 1000));
     writeContract({
       abi: monDayAbi,
       address: monDayAddress!,
       functionName: "schedulePayment",
-      args: [intent.recipientAddress!, executeAfter, executeAfter + BigInt(EXPIRY_WINDOW_SEC)],
-      value: toWei(intent.amount),
+      args: args!,
+      value,
       chainId: monadTestnet.id,
     });
   }
 
   return (
     <div>
+      <p className="mt-3 text-xs text-zinc-400">
+        Tahmini ağ ücreti:{" "}
+        {fee !== null ? (
+          <span className="font-mono text-zinc-200">≈ {Number(formatEther(fee)).toPrecision(3)} MON</span>
+        ) : gas.error ? (
+          <span className="text-red-400">
+            hesaplanamadı ({(gas.error as { shortMessage?: string }).shortMessage ?? "işlem başarısız olabilir"})
+          </span>
+        ) : (
+          "hesaplanıyor…"
+        )}
+      </p>
+      {isPast && (
+        <p className="mt-1 text-xs text-amber-300">
+          Bu zaman geçmiş: onaylarsan executor ödemeyi hemen gerçekleştirir.
+        </p>
+      )}
       <button
         onClick={submit}
         disabled={isPending}

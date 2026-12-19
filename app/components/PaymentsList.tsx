@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { formatEther } from "viem";
 import { useWaitForTransactionReceipt, useWriteContract } from "wagmi";
@@ -92,8 +92,11 @@ function ActionButton({
   const { writeContract, data: hash, isPending, error } = useWriteContract();
   const receipt = useWaitForTransactionReceipt({ hash, chainId: monadTestnet.id });
   const ok = receipt.data?.status === "success";
+  const handled = useRef(false);
   useEffect(() => {
-    if (ok) onDone();
+    if (!ok || handled.current) return; // her işlem bir kez
+    handled.current = true;
+    onDone();
   }, [ok, onDone]);
 
   const busy = isPending || receipt.isLoading;
