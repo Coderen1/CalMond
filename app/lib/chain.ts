@@ -1,13 +1,11 @@
 import { defineChain } from "viem";
+import { monadTestnet as base } from "viem/chains";
 
-// Monad testnet. Değerleri https://docs.monad.xyz üzerinden doğrula.
+// viem'in hazır tanımı; explorer'ı güncel olanla değiştiriyoruz (docs.monad.xyz/developer-essentials/testnet).
 export const monadTestnet = defineChain({
-  id: 10143,
-  name: "Monad Testnet",
-  nativeCurrency: { name: "Monad", symbol: "MON", decimals: 18 },
-  rpcUrls: { default: { http: ["https://testnet-rpc.monad.xyz"] } },
-  blockExplorers: {
-    default: { name: "Monad Explorer", url: "https://testnet.monadexplorer.com" },
-  },
-  testnet: true,
+  ...base,
+  blockExplorers: { default: { name: "MonadVision", url: "https://testnet.monadvision.com" } },
 });
+
+export const explorerTx = (hash: string) => `${monadTestnet.blockExplorers.default.url}/tx/${hash}`;
+export const explorerAddress = (addr: string) => `${monadTestnet.blockExplorers.default.url}/address/${addr}`;
