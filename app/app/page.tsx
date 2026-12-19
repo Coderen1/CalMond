@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import ConnectButton from "@/components/ConnectButton";
 import GoogleButton from "@/components/GoogleButton";
 import Dashboard from "@/components/Dashboard";
@@ -21,8 +22,23 @@ export default function Home() {
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
-        <Dashboard />
+        {/* Dashboard şimdiki zamanı okur (geri sayım, yoklama aralığı): build'de önceden render edilmez. */}
+        <Suspense fallback={<DashboardSkeleton />}>
+          <Dashboard />
+        </Suspense>
       </main>
     </>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="animate-pulse space-y-8" aria-hidden>
+      <div className="h-48 rounded-[28px] bg-brand/90" />
+      <div className="grid gap-8 lg:grid-cols-[420px_minmax(0,1fr)]">
+        <div className="h-80 rounded-3xl bg-surface shadow-card" />
+        <div className="h-[560px] rounded-[28px] bg-surface shadow-card" />
+      </div>
+    </div>
   );
 }
