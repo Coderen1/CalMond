@@ -26,3 +26,10 @@ export function resolveRecipient(name: string): `0x${string}` | null {
   }
   return null;
 }
+
+/** Adresten adres defterindeki ismi bulur (gösterim için). */
+export function nameFor(address: string): string | null {
+  const a = address.toLowerCase();
+  const hit = Object.entries(entries).find(([, v]) => v.toLowerCase() === a);
+  return hit ? hit[0][0].toLocaleUpperCase("tr-TR") + hit[0].slice(1) : null;
+}

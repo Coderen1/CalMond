@@ -1,6 +1,7 @@
 "use client";
+import { useEffect } from "react";
 import { useAccount, useSwitchChain, useWaitForTransactionReceipt, useWriteContract } from "wagmi";
-import { parseEther } from "viem";
+import { parseEther, parseEventLogs } from "viem";
 import type { ParsedIntent } from "@/lib/intent";
 import { contractReady, monDayAbi, monDayAddress } from "@/lib/contract";
 import { explorerTx, monadTestnet } from "@/lib/chain";
@@ -14,11 +15,25 @@ function toWei(amount: number): bigint {
   return parseEther(s.includes("e") ? amount.toFixed(18) : s);
 }
 
-export default function ScheduleButton({ intent }: { intent: ParsedIntent }) {
+type Props = {
+  intent: ParsedIntent;
+  /** İşlem onaylanınca zincirdeki ödeme id'si ile çağrılır. */
+  onScheduled?: (paymentId: bigint, txHash: `0x${string}`) => void;
+};
+
+export default function ScheduleButton({ intent, onScheduled }: Props) {
   const { isConnected, chainId } = useAccount();
   const { switchChain } = useSwitchChain();
   const { writeContract, data: hash, isPending, error, reset } = useWriteContract();
   const receipt = useWaitForTransactionReceipt({ hash, chainId: monadTestnet.id });
+
+  const receiptData = receipt.data;
+  useEffect(() => {
+    if (!receiptData || receiptData.status !== "success" || !onScheduled) return;
+    const [log] = parseEventLogs({ abi: monDayAbi, logs: receiptData.logs, eventName: "PaymentScheduled" });
+    const id = (log?.args as { id?: bigint } | undefined)?.id;
+    if (id !== undefined) onScheduled(id, receiptData.transactionHash);
+  }, [receiptData, onScheduled]);
 
   const base = "mt-4 rounded-xl px-4 py-2 text-sm font-medium";
   const disabled = `${base} bg-violet-600 opacity-50`;

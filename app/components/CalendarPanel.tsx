@@ -1,92 +1,126 @@
 "use client";
 import { useState } from "react";
-import { useSession } from "next-auth/react";
+import { motion } from "framer-motion";
 import type { CalendarItem } from "@/app/api/calendar/route";
 import type { ParsedIntent } from "@/lib/intent";
+import { saveLink, type Link } from "@/lib/links";
+import { STATUS_META, type Payment } from "@/lib/payments";
 import Countdown from "./Countdown";
 import ScheduleButton, { EXPIRY_WINDOW_SEC } from "./ScheduleButton";
 
 type ParseState = { loading?: boolean; error?: string; intent?: ParsedIntent };
 
-const fmt = (iso: string) =>
+export const fmt = (iso: string | number) =>
   new Date(iso).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" });
 
-export default function CalendarPanel() {
-  const { data: session } = useSession();
-  const [events, setEvents] = useState<CalendarItem[] | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [parsed, setParsed] = useState<Record<string, ParseState>>({});
+type Props = {
+  events: CalendarItem[] | undefined;
+  loading: boolean;
+  error: string | null;
+  onRefresh: () => void;
+  links: Record<string, Link>;
+  paymentsById: Map<string, Payment>;
+  selectedId: string | null;
+  onScheduled: () => void;
+};
 
-  async function scan() {
-    setLoading(true);
-    setError(null);
-    try {
-      const r = await fetch("/api/calendar");
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error ?? r.statusText);
-      setEvents(j.items);
-    } catch (e) {
-      setError(String(e));
-    } finally {
-      setLoading(false);
-    }
-  }
+export default function CalendarPanel({
+  events,
+  loading,
+  error,
+  onRefresh,
+  links,
+  paymentsById,
+  selectedId,
+  onScheduled,
+}: Props) {
+  const [parsed, setParsed] = useState<Record<string, ParseState>>({});
 
   async function parse(ev: CalendarItem) {
     setParsed((p) => ({ ...p, [ev.id]: { loading: true } }));
-    const text = [ev.summary, ev.description].filter(Boolean).join("\n");
-    const r = await fetch("/api/parse", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text, eventStart: ev.start }),
-    });
-    const j = await r.json();
-    setParsed((p) => ({ ...p, [ev.id]: r.ok ? { intent: j } : { error: j.error ?? "Hata" } }));
+    try {
+      const text = [ev.summary, ev.description].filter(Boolean).join("\n");
+      const r = await fetch("/api/parse", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text, eventStart: ev.start }),
+      });
+      const j = await r.json();
+      setParsed((p) => ({ ...p, [ev.id]: r.ok ? { intent: j } : { error: j.error ?? "Hata" } }));
+    } catch (e) {
+      setParsed((p) => ({ ...p, [ev.id]: { error: String(e) } }));
+    }
   }
-
-  if (!session)
-    return <p className="text-zinc-400">Takvim etkinliklerini görmek için Google ile giriş yap.</p>;
 
   return (
     <section className="space-y-4">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Takvim etkinlikleri</h2>
         <button
-          onClick={scan}
+          onClick={onRefresh}
           disabled={loading}
-          className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-medium hover:bg-violet-500 disabled:opacity-60"
+          className="rounded-lg border border-violet-500/40 px-3 py-1.5 text-xs text-violet-200 hover:bg-violet-500/10 disabled:opacity-60"
         >
           {loading ? "Taranıyor…" : "Takvimi tara"}
         </button>
-        {error && <span className="text-sm text-red-400">{error}</span>}
       </div>
-
-      {events && events.length === 0 && <p className="text-zinc-500">Yaklaşan etkinlik yok.</p>}
+      {error && <p className="text-sm text-red-400">{error}</p>}
+      {events && events.length === 0 && <p className="text-sm text-zinc-500">Önümüzdeki 14 günde etkinlik yok.</p>}
 
       <ul className="space-y-3">
-        {events?.map((ev) => {
+        {events?.map((ev, i) => {
           const st = parsed[ev.id];
+          const link = links[ev.id];
+          const payment = link ? paymentsById.get(link.paymentId) : undefined;
+          const meta = payment ? STATUS_META[payment.status] : undefined;
           return (
-            <li key={ev.id} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="font-medium">{ev.summary || "(başlıksız)"}</div>
+            <motion.li
+              key={ev.id}
+              id={`ev-${ev.id}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: Math.min(i, 8) * 0.04 }}
+              className={`rounded-2xl border bg-zinc-900/60 p-4 transition-colors ${
+                selectedId === ev.id ? "border-violet-400 ring-1 ring-violet-400/50" : "border-zinc-800"
+              }`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="truncate font-medium">{ev.summary || "(başlıksız)"}</div>
                   <div className="text-sm text-zinc-400">
                     {fmt(ev.start)} · <Countdown to={ev.start} />
                   </div>
                 </div>
-                <button
-                  onClick={() => parse(ev)}
-                  disabled={st?.loading}
-                  className="shrink-0 rounded-lg border border-violet-500/40 px-3 py-1.5 text-sm text-violet-200 hover:bg-violet-500/10 disabled:opacity-60"
-                >
-                  {st?.loading ? "Analiz ediliyor…" : "AI ile analiz et"}
-                </button>
+                {meta ? (
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${meta.pill}`}>
+                    {meta.label}
+                  </span>
+                ) : link ? (
+                  <span className="shrink-0 rounded-full bg-violet-500/15 px-2.5 py-1 text-xs text-violet-300">
+                    Planlandı
+                  </span>
+                ) : (
+                  <button
+                    onClick={() => parse(ev)}
+                    disabled={st?.loading}
+                    className="shrink-0 rounded-lg border border-violet-500/40 px-3 py-1.5 text-sm text-violet-200 hover:bg-violet-500/10 disabled:opacity-60"
+                  >
+                    {st?.loading ? "Analiz ediliyor…" : "AI ile analiz et"}
+                  </button>
+                )}
               </div>
 
-              {st?.error && <p className="mt-3 text-sm text-red-400">{st.error}</p>}
-              {st?.intent && <IntentCard intent={st.intent} />}
-            </li>
+              {!link && st?.error && <p className="mt-3 text-sm text-red-400">{st.error}</p>}
+              {!link && st?.intent && (
+                <IntentCard
+                  intent={st.intent}
+                  onScheduled={(paymentId, txHash) => {
+                    saveLink(ev.id, { paymentId: paymentId.toString(), txHash });
+                    onScheduled();
+                  }}
+                />
+              )}
+            </motion.li>
           );
         })}
       </ul>
@@ -94,15 +128,20 @@ export default function CalendarPanel() {
   );
 }
 
-function IntentCard({ intent }: { intent: ParsedIntent }) {
+function IntentCard({
+  intent,
+  onScheduled,
+}: {
+  intent: ParsedIntent;
+  onScheduled: (paymentId: bigint, txHash: `0x${string}`) => void;
+}) {
   const rows: [string, React.ReactNode][] = [
-    ["İşlem", intent.action],
-    ["Tutar", `${intent.amount} ${intent.token}`],
+    ["Tutar", <span key="a" className="text-base font-semibold text-violet-200">{intent.amount} {intent.token}</span>],
     ["Alıcı", intent.recipient],
     [
       "Adres",
       intent.recipientAddress ? (
-        <span className="font-mono text-xs">{intent.recipientAddress}</span>
+        <span className="break-all font-mono text-xs">{intent.recipientAddress}</span>
       ) : (
         <span className="text-amber-400">Adres defterinde yok, işlem yapılamaz</span>
       ),
@@ -111,15 +150,18 @@ function IntentCard({ intent }: { intent: ParsedIntent }) {
     [
       "Son geçerlilik",
       <span key="exp" className="text-zinc-400">
-        {fmt(new Date(new Date(intent.executionTime).getTime() + EXPIRY_WINDOW_SEC * 1000).toISOString())}{" "}
-        (çalışmazsa fon geri çekilebilir)
+        {fmt(new Date(intent.executionTime).getTime() + EXPIRY_WINDOW_SEC * 1000)} (çalışmazsa fon geri çekilebilir)
       </span>,
     ],
     ["Tekrarlı", intent.recurring ? "Evet" : "Hayır"],
     ["Gerekli onay", intent.requiredApprovals],
   ];
   return (
-    <div className="mt-4 rounded-xl border border-violet-500/30 bg-violet-500/5 p-4">
+    <motion.div
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: "auto" }}
+      className="mt-4 overflow-hidden rounded-xl border border-violet-500/30 bg-violet-500/5 p-4"
+    >
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
@@ -128,7 +170,7 @@ function IntentCard({ intent }: { intent: ParsedIntent }) {
           </div>
         ))}
       </dl>
-      <ScheduleButton intent={intent} />
-    </div>
+      <ScheduleButton intent={intent} onScheduled={onScheduled} />
+    </motion.div>
   );
 }
