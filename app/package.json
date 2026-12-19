@@ -17,7 +17,6 @@
     "@google/generative-ai": "^0.24.1",
     "@tanstack/react-query": "^5.108.9",
     "framer-motion": "^15.0.3",
-    "googleapis": "^191.0.0",
     "next": "16.5.3",
     "next-auth": "^4.24.15",
     "react": "19.3.1",
