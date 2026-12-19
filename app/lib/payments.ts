@@ -11,12 +11,12 @@ export { PaymentStatus, type Payment };
 export type UiStatus = PaymentStatus | "calendar";
 
 export const STATUS_META: Record<string, { label: string; color: string }> = {
-  calendar: { label: "Takvim", color: "#4a4a54" },
-  [PaymentStatus.Scheduled]: { label: "Planlandı", color: "#836ef9" },
-  [PaymentStatus.PendingApproval]: { label: "Onay bekliyor", color: "#6ea8f9" },
-  [PaymentStatus.Executed]: { label: "Gerçekleşti", color: "#4cc38a" },
-  [PaymentStatus.Cancelled]: { label: "İptal edildi", color: "#6c6c77" },
-  [PaymentStatus.Expired]: { label: "Süresi doldu", color: "#e0a84e" },
+  calendar: { label: "Takvim", color: "#e8e8ed" },
+  [PaymentStatus.Scheduled]: { label: "Planlandı", color: "#0071e3" },
+  [PaymentStatus.PendingApproval]: { label: "Onay bekliyor", color: "#5ac8fa" },
+  [PaymentStatus.Executed]: { label: "Gerçekleşti", color: "#34c759" },
+  [PaymentStatus.Cancelled]: { label: "İptal edildi", color: "#8e8e93" },
+  [PaymentStatus.Expired]: { label: "Süresi doldu", color: "#ff9f0a" },
 };
 
 // RPC kotası paylaşılıyor (resmi RPC + Ankr): sadece zamanı yaklaşan ödeme varken sık oku.

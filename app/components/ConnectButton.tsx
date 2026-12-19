@@ -17,7 +17,7 @@ export default function ConnectButton() {
         <button
           onClick={() => connect({ connector: mm, chainId: monadTestnet.id })}
           disabled={isPending}
-          className="rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
+          className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
         >
           {isPending ? "Bağlanıyor…" : "MetaMask ile bağlan"}
         </button>
@@ -32,7 +32,7 @@ export default function ConnectButton() {
       {wrong ? (
         <button
           onClick={() => switchChain({ chainId: monadTestnet.id })}
-          className="rounded-xl bg-warn px-3 py-2 font-medium text-black"
+          className="rounded-full bg-warn px-4 py-2 font-medium text-white"
         >
           Monad Testnet&apos;e geç
         </button>
@@ -41,7 +41,7 @@ export default function ConnectButton() {
       )}
       <button
         onClick={() => disconnect()}
-        className="rounded-xl border border-line-strong px-3 py-2 font-mono text-accent-soft hover:bg-accent/10"
+        className="rounded-full bg-surface px-4 py-2 font-mono text-ink shadow-card hover:bg-raised"
       >
         {address!.slice(0, 6)}…{address!.slice(-4)}
       </button>

@@ -65,7 +65,7 @@ export default function ScheduleButton({ intent, onScheduled }: Props) {
     if (id !== undefined) onScheduled(id, receiptData.transactionHash);
   }, [receiptData, onScheduled]);
 
-  const base = "mt-4 rounded-xl px-4 py-2 text-sm font-medium";
+  const base = "mt-4 rounded-full px-5 py-2.5 text-sm font-medium text-white";
   const disabled = `${base} bg-accent opacity-50`;
 
   if (!contractReady) return <button disabled className={disabled}>Kontrat deploy bekleniyor…</button>;
@@ -73,7 +73,7 @@ export default function ScheduleButton({ intent, onScheduled }: Props) {
   if (!isConnected) return <button disabled className={disabled}>Önce MetaMask&apos;ı bağla</button>;
   if (chainId !== monadTestnet.id)
     return (
-      <button onClick={() => switchChain({ chainId: monadTestnet.id })} className={`${base} bg-warn text-black`}>
+      <button onClick={() => switchChain({ chainId: monadTestnet.id })} className={`${base} bg-warn`}>
         Monad Testnet&apos;e geç
       </button>
     );

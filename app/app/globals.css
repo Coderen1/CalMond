@@ -1,45 +1,56 @@
 @import "tailwindcss";
 
-/* MonDay paleti: tek vurgu (Monad moru), sıcak-nötr yüzeyler, aynı doygunlukta durum renkleri. */
+/* MonDay — açık tema, Apple sistem renkleri. Tek vurgu: mavi. */
 @theme {
-  --color-bg: #0e0e11;
-  --color-surface: #16161a;
-  --color-raised: #1d1d22;
-  --color-line: #27272e;
-  --color-line-strong: #34343c;
-  --color-ink: #ececf1;
-  --color-muted: #9a9aa5;
-  --color-faint: #6c6c77;
+  --color-bg: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-raised: #fbfbfd;
+  --color-line: #e8e8ed;
+  --color-line-strong: #d2d2d7;
+  --color-ink: #1d1d1f;
+  --color-muted: #6e6e73;
+  --color-faint: #86868b;
 
-  --color-accent: #836ef9;
-  --color-accent-hover: #9483fa;
-  --color-accent-soft: #c3b9fd;
+  --color-accent: #0071e3;
+  --color-accent-hover: #0077ed;
+  --color-accent-soft: #0066cc;
 
-  --color-ok: #4cc38a;
-  --color-warn: #e0a84e;
-  --color-danger: #ef6b6b;
-  --color-idle: #4a4a54;
+  --color-ok: #248a3d;
+  --color-warn: #b25000;
+  --color-danger: #d70015;
+  --color-idle: #c7c7cc;
 
-  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.04);
+  --shadow-float: 0 2px 6px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.10);
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   background: var(--color-bg);
   color: var(--color-ink);
+  letter-spacing: -0.011em;
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--color-accent) 40%, transparent);
+  background: color-mix(in oklab, var(--color-accent) 22%, transparent);
 }
 
-/* FullCalendar (monarch, dark) → MonDay paleti */
-.monday-cal[data-color-scheme="dark"] {
+button {
+  transition: background-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* FullCalendar (monarch, light) → MonDay */
+.monday-cal {
   --fc-monarch-background: transparent;
-  --fc-monarch-popover: var(--color-raised);
+  --fc-monarch-popover: var(--color-surface);
   --fc-monarch-border: var(--color-line);
   --fc-monarch-strong-border: var(--color-line-strong);
   --fc-monarch-foreground: var(--color-ink);
@@ -49,13 +60,13 @@ body {
   --fc-monarch-primary-foreground: #ffffff;
   --fc-monarch-primary-over: var(--color-accent-hover);
   --fc-monarch-primary-down: var(--color-accent);
-  --fc-monarch-secondary: var(--color-raised);
+  --fc-monarch-secondary: #f0f0f3;
   --fc-monarch-secondary-foreground: var(--color-ink);
   --fc-monarch-secondary-over: var(--color-line);
   --fc-monarch-secondary-down: var(--color-line-strong);
-  --fc-monarch-selected: var(--color-raised);
+  --fc-monarch-selected: var(--color-surface);
   --fc-monarch-selected-foreground: var(--color-ink);
-  --fc-monarch-highlight: color-mix(in oklab, var(--color-accent) 10%, transparent);
-  --fc-monarch-now: var(--color-accent);
+  --fc-monarch-highlight: color-mix(in oklab, var(--color-accent) 8%, transparent);
+  --fc-monarch-now: #ff3b30;
   --fc-monarch-outline: var(--color-accent);
 }

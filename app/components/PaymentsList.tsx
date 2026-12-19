@@ -21,7 +21,7 @@ type Props = {
 export default function PaymentsList({ payments, txByPaymentId, titleByPaymentId, selectedId, onChanged }: Props) {
   if (payments.length === 0)
     return (
-      <p className="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-faint">
+      <p className="rounded-3xl border border-dashed border-line-strong p-6 text-center text-sm text-faint">
         Henüz zincirde planlanmış ödeme yok. Sağdaki bir etkinliği AI ile analiz edip cüzdanla onayla.
       </p>
     );
@@ -40,9 +40,7 @@ export default function PaymentsList({ payments, txByPaymentId, titleByPaymentId
             layout
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-surface px-4 py-3 ${
-              selectedId === id ? "border-accent ring-1 ring-accent/30" : "border-line"
-            }`}
+            className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-surface px-5 py-3.5 shadow-card ${selectedId === id ? "ring-2 ring-accent" : ""}`}
           >
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: meta.color }} />
             <div className="min-w-0 flex-1">
@@ -107,7 +105,7 @@ function ActionButton({
           writeContract({ abi: monDayAbi, address: monDayAddress!, functionName: fn, args: [id], chainId: monadTestnet.id })
         }
         disabled={busy || ok}
-        className="rounded-lg border border-line-strong px-2.5 py-1 text-xs text-ink hover:bg-raised disabled:opacity-50"
+        className="rounded-full bg-bg px-3 py-1 text-xs font-medium text-ink hover:bg-line disabled:opacity-50"
       >
         {isPending ? "Cüzdanda…" : receipt.isLoading ? "Onaylanıyor…" : label}
       </button>

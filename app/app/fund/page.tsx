@@ -48,7 +48,7 @@ function SendRow({ label, to }: { label: string; to: `0x${string}` }) {
         <button
           disabled={!valid || isPending || receipt.isLoading}
           onClick={() => sendTransaction({ to, value: parseEther(amount), chainId: monadTestnet.id })}
-          className="ml-auto rounded-xl bg-accent px-4 py-1.5 text-sm font-medium hover:bg-accent-hover disabled:opacity-50"
+          className="ml-auto rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-50"
         >
           {isPending ? "Cüzdanda…" : receipt.isLoading ? "Onaylanıyor…" : "Gönder"}
         </button>

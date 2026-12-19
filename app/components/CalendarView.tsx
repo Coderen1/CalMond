@@ -8,6 +8,8 @@ import "@fullcalendar/react/skeleton.css";
 import "@fullcalendar/react/themes/monarch/theme.css";
 import "@fullcalendar/react/themes/monarch/palettes/purple.css";
 
+export const STATUS_IDLE = "#e8e8ed";
+
 export type CalEvent = {
   id: string;
   title: string;
@@ -27,11 +29,10 @@ type Props = {
 
 export default function CalendarView({ events, onSelect }: Props) {
   return (
-    <div className="monday-cal rounded-2xl border border-line bg-surface p-3" data-color-scheme="dark">
+    <div className="monday-cal rounded-3xl bg-surface p-4 shadow-card">
       <FullCalendar
         plugins={[dayGridPlugin, timeGridPlugin, monarchTheme]}
         locale={trLocale}
-        colorScheme="dark"
         initialView="timeGridWeek"
         headerToolbar={{ start: "prev,next today", center: "title", end: "dayGridMonth,timeGridWeek,timeGridDay" }}
         height={560}
@@ -47,7 +48,7 @@ export default function CalendarView({ events, onSelect }: Props) {
           start: e.start,
           end: e.end,
           color: e.color,
-          contrastColor: "#ffffff",
+          contrastColor: e.color === STATUS_IDLE ? "#1d1d1f" : "#ffffff",
           extendedProps: { calendarId: e.calendarId, paymentId: e.paymentId },
         }))}
         eventClick={(info) => {

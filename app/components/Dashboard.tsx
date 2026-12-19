@@ -134,7 +134,7 @@ export default function Dashboard() {
       />
 
       {!contractReady && (
-        <p className="rounded-xl border border-warn/30 bg-warn/5 px-4 py-2 text-sm text-warn">
+        <p className="rounded-2xl bg-warn/10 px-4 py-2.5 text-sm text-warn">
           Kontrat adresi henüz yok (shared/addresses.json). Analiz çalışır, cüzdanla onay deploy sonrası açılır.
         </p>
       )}
@@ -203,14 +203,14 @@ function NextUp({
   const who = p ? (nameFor(p.recipient) ?? `${p.recipient.slice(0, 6)}…${p.recipient.slice(-4)}`) : null;
   const stateKey = p ? `${p.id}-${p.status}` : "empty";
   return (
-    <section className="rounded-3xl border border-line bg-surface px-6 py-6 sm:px-8">
+    <section className="rounded-3xl bg-surface px-6 py-7 shadow-card sm:px-9">
       <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={stateKey}
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
+        transition={{ type: "spring", stiffness: 320, damping: 32 }}
         className="flex flex-wrap items-end justify-between gap-6"
       >
         <div className="min-w-0">
@@ -247,7 +247,7 @@ function NextUp({
         ) : null}
       </motion.div>
       </AnimatePresence>
-      <p className="mt-5 border-t border-line pt-4 text-sm text-muted">
+      <p className="mt-6 border-t border-line pt-4 text-sm text-muted">
         <span className="text-ink">{summary.locked} MON</span> kilitli ·{" "}
         <span className="text-ink">{summary.scheduled}</span> planlandı ·{" "}
         <span className="text-ink">{summary.executed}</span> gerçekleşti

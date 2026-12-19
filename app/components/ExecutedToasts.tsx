@@ -38,10 +38,11 @@ export default function ExecutedToasts({ payments }: { payments: Payment[] }) {
         {toasts.map((t) => (
           <motion.div
             key={t.id}
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, x: 40 }}
-            className="pointer-events-auto rounded-2xl border border-ok/40 bg-raised px-5 py-4"
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 420, damping: 32 }}
+            className="pointer-events-auto rounded-2xl bg-surface/90 px-5 py-4 shadow-float backdrop-blur-xl"
           >
             <div className="text-sm font-semibold text-ok">Ödeme gerçekleşti</div>
             <div className="mt-1 text-sm">{t.text}</div>

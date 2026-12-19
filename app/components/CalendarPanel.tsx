@@ -62,7 +62,7 @@ export default function CalendarPanel({
         <button
           onClick={onRefresh}
           disabled={loading}
-          className="rounded-lg border border-line-strong px-3 py-1.5 text-xs text-accent-soft hover:bg-accent/10 disabled:opacity-60"
+          className="rounded-full bg-accent/10 px-3.5 py-1.5 text-xs font-medium text-accent-soft hover:bg-accent/15 disabled:opacity-60"
         >
           {loading ? "Taranıyor…" : "Takvimi tara"}
         </button>
@@ -83,9 +83,9 @@ export default function CalendarPanel({
               layout="position"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.2 }}
-              className={`rounded-2xl border bg-surface p-4 transition-colors ${
-                selectedId === ev.id ? "border-accent ring-1 ring-accent/30" : "border-line"
+              transition={{ type: "spring", stiffness: 380, damping: 32 }}
+              className={`rounded-3xl bg-surface p-5 shadow-card transition-shadow ${
+                selectedId === ev.id ? "ring-2 ring-accent" : ""
               }`}
             >
               <div className="flex items-start justify-between gap-3">
@@ -102,7 +102,7 @@ export default function CalendarPanel({
                       initial={{ opacity: 0, y: 4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
-                      transition={{ duration: 0.18 }}
+                      transition={{ type: "spring", stiffness: 500, damping: 34 }}
                     >
                       <StatusText color={meta?.color ?? STATUS_META[0].color} label={meta?.label ?? "Planlandı"} />
                     </motion.span>
@@ -111,7 +111,7 @@ export default function CalendarPanel({
                   <button
                     onClick={() => parse(ev)}
                     disabled={st?.loading}
-                    className="shrink-0 rounded-lg border border-line-strong px-3 py-1.5 text-sm text-accent-soft hover:bg-accent/10 disabled:opacity-60"
+                    className="shrink-0 rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
                   >
                     {st?.loading ? "Analiz ediliyor…" : "AI ile analiz et"}
                   </button>
@@ -174,8 +174,8 @@ function IntentCard({
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0 }}
-      transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
-      className="mt-4 overflow-hidden rounded-xl border border-accent/30 bg-accent/5 p-4"
+      transition={{ type: "spring", stiffness: 320, damping: 32 }}
+      className="mt-4 overflow-hidden rounded-2xl bg-bg p-4"
     >
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
         {rows.map(([k, v]) => (
@@ -220,7 +220,7 @@ function Flow({ payment, linked, analyzed }: { payment: Payment | undefined; lin
           className="absolute inset-y-0 left-0 rounded-full"
           initial={false}
           animate={{ width: `${(done / 4) * 100}%`, backgroundColor: endColor }}
-          transition={{ duration: 0.5, ease: [0.2, 0, 0, 1] }}
+          transition={{ type: "spring", stiffness: 140, damping: 22 }}
         />
       </div>
       <ol className="mt-2 grid grid-cols-4 text-xs">

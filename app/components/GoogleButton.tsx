@@ -8,7 +8,7 @@ export default function GoogleButton() {
     return (
       <button
         onClick={() => signIn("google")}
-        className="rounded-xl border border-line-strong px-4 py-2 text-sm hover:bg-raised"
+        className="rounded-full bg-surface px-4 py-2 text-sm font-medium shadow-card hover:bg-raised"
       >
         Google ile giriş
       </button>
@@ -16,7 +16,7 @@ export default function GoogleButton() {
   return (
     <button
       onClick={() => signOut()}
-      className="rounded-xl border border-line-strong px-3 py-2 text-sm text-ink/80 hover:bg-raised"
+      className="rounded-full bg-surface px-4 py-2 text-sm text-muted shadow-card hover:bg-raised"
       title="Çıkış yap"
     >
       {data.user?.email}

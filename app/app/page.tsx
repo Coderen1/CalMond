@@ -4,20 +4,22 @@ import Dashboard from "@/components/Dashboard";
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-7xl p-6">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">
-          Mon<span className="text-accent-soft">Day</span>
-          <span className="ml-3 hidden text-sm font-normal text-faint sm:inline">Your calendar, on-chain</span>
-        </h1>
-        <div className="flex items-center gap-3">
-          <GoogleButton />
-          <ConnectButton />
+    <>
+      <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/75 backdrop-blur-xl backdrop-saturate-150">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-6 py-3">
+          <h1 className="text-xl font-semibold tracking-tight">
+            MonDay
+            <span className="ml-3 hidden text-sm font-normal text-muted sm:inline">Takviminden zincire ödeme</span>
+          </h1>
+          <div className="flex items-center gap-3">
+            <GoogleButton />
+            <ConnectButton />
+          </div>
         </div>
       </header>
-      <div className="mt-8">
+      <main className="mx-auto max-w-7xl px-6 pb-16 pt-8">
         <Dashboard />
-      </div>
-    </main>
+      </main>
+    </>
   );
 }
