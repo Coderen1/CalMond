@@ -21,7 +21,7 @@ type Props = {
 export default function PaymentsList({ payments, txByPaymentId, titleByPaymentId, selectedId, onChanged }: Props) {
   if (payments.length === 0)
     return (
-      <p className="rounded-2xl border border-dashed border-zinc-800 p-6 text-center text-sm text-zinc-500">
+      <p className="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-faint">
         Henüz zincirde planlanmış ödeme yok. Sağdaki bir etkinliği AI ile analiz edip cüzdanla onayla.
       </p>
     );
@@ -40,8 +40,8 @@ export default function PaymentsList({ payments, txByPaymentId, titleByPaymentId
             layout
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-zinc-900/60 px-4 py-3 ${
-              selectedId === id ? "border-violet-400 ring-1 ring-violet-400/50" : "border-zinc-800"
+            className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-surface px-4 py-3 ${
+              selectedId === id ? "border-accent ring-1 ring-accent/30" : "border-line"
             }`}
           >
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: meta.color }} />
@@ -49,7 +49,7 @@ export default function PaymentsList({ payments, txByPaymentId, titleByPaymentId
               <div className="truncate text-sm font-medium">
                 {formatEther(p.amount)} MON → {nameFor(p.recipient) ?? `${p.recipient.slice(0, 6)}…${p.recipient.slice(-4)}`}
               </div>
-              <div className="truncate text-xs text-zinc-400">
+              <div className="truncate text-xs text-muted">
                 #{id} · {titleByPaymentId.get(id) ?? fmt(due)}
                 {titleByPaymentId.has(id) && ` · ${fmt(due)}`}
               </div>
@@ -59,9 +59,9 @@ export default function PaymentsList({ payments, txByPaymentId, titleByPaymentId
                 <Countdown to={new Date(due).toISOString()} />
               </span>
             )}
-            <span className="text-sm text-zinc-300">{meta.label}</span>
+            <span className="text-sm text-ink/80">{meta.label}</span>
             {tx && (
-              <a href={explorerTx(tx)} target="_blank" rel="noreferrer" className="text-xs text-violet-300 underline">
+              <a href={explorerTx(tx)} target="_blank" rel="noreferrer" className="text-xs text-accent-soft underline">
                 Explorer
               </a>
             )}
@@ -107,12 +107,12 @@ function ActionButton({
           writeContract({ abi: monDayAbi, address: monDayAddress!, functionName: fn, args: [id], chainId: monadTestnet.id })
         }
         disabled={busy || ok}
-        className="rounded-lg border border-zinc-700 px-2.5 py-1 text-xs text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
+        className="rounded-lg border border-line-strong px-2.5 py-1 text-xs text-ink hover:bg-raised disabled:opacity-50"
       >
         {isPending ? "Cüzdanda…" : receipt.isLoading ? "Onaylanıyor…" : label}
       </button>
       {error && (
-        <span className="max-w-40 truncate text-xs text-red-400" title={error.message}>
+        <span className="max-w-40 truncate text-xs text-danger" title={error.message}>
           {(error as { shortMessage?: string }).shortMessage ?? "Hata"}
         </span>
       )}

@@ -27,7 +27,7 @@ type Props = {
 
 export default function CalendarView({ events, onSelect }: Props) {
   return (
-    <div className="monday-cal rounded-2xl border border-zinc-800 bg-zinc-900/40 p-3" data-color-scheme="dark">
+    <div className="monday-cal rounded-2xl border border-line bg-surface p-3" data-color-scheme="dark">
       <FullCalendar
         plugins={[dayGridPlugin, timeGridPlugin, monarchTheme]}
         locale={trLocale}

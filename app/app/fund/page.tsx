@@ -19,11 +19,11 @@ export default function FundPage() {
         <h1 className="text-lg font-semibold">Test MON gönder</h1>
         <ConnectButton />
       </div>
-      <p className="text-sm text-zinc-400">Geliştirme sayfası. Her gönderimi MetaMask&apos;ta sen onaylarsın.</p>
+      <p className="text-sm text-muted">Geliştirme sayfası. Her gönderimi MetaMask&apos;ta sen onaylarsın.</p>
       {isConnected && chainId === monadTestnet.id ? (
         PRESETS.map((p) => <SendRow key={p.to} label={p.label} to={p.to} />)
       ) : (
-        <p className="text-sm text-amber-300">MetaMask&apos;ı bağla ve Monad Testnet&apos;e geç.</p>
+        <p className="text-sm text-warn">MetaMask&apos;ı bağla ve Monad Testnet&apos;e geç.</p>
       )}
     </main>
   );
@@ -35,31 +35,31 @@ function SendRow({ label, to }: { label: string; to: `0x${string}` }) {
   const receipt = useWaitForTransactionReceipt({ hash, chainId: monadTestnet.id });
   const valid = isAddress(to) && Number(amount) > 0;
   return (
-    <div className="space-y-2 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
+    <div className="space-y-2 rounded-2xl border border-line bg-surface p-4">
       <div className="text-sm font-medium">{label}</div>
-      <div className="break-all font-mono text-xs text-zinc-400">{to}</div>
+      <div className="break-all font-mono text-xs text-muted">{to}</div>
       <div className="flex items-center gap-2">
         <input
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="w-24 rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-sm"
+          className="w-24 rounded-lg border border-line-strong bg-bg px-2 py-1.5 text-sm"
         />
-        <span className="text-sm text-zinc-400">MON</span>
+        <span className="text-sm text-muted">MON</span>
         <button
           disabled={!valid || isPending || receipt.isLoading}
           onClick={() => sendTransaction({ to, value: parseEther(amount), chainId: monadTestnet.id })}
-          className="ml-auto rounded-xl bg-violet-600 px-4 py-1.5 text-sm font-medium hover:bg-violet-500 disabled:opacity-50"
+          className="ml-auto rounded-xl bg-accent px-4 py-1.5 text-sm font-medium hover:bg-accent-hover disabled:opacity-50"
         >
           {isPending ? "Cüzdanda…" : receipt.isLoading ? "Onaylanıyor…" : "Gönder"}
         </button>
       </div>
-      {receipt.data?.status === "success" && <p className="text-xs text-emerald-400">Gönderildi.</p>}
+      {receipt.data?.status === "success" && <p className="text-xs text-ok">Gönderildi.</p>}
       {hash && (
-        <a href={explorerTx(hash)} target="_blank" rel="noreferrer" className="text-xs text-violet-300 underline">
+        <a href={explorerTx(hash)} target="_blank" rel="noreferrer" className="text-xs text-accent-soft underline">
           Explorer
         </a>
       )}
-      {error && <p className="text-xs text-red-400">{(error as { shortMessage?: string }).shortMessage ?? error.message}</p>}
+      {error && <p className="text-xs text-danger">{(error as { shortMessage?: string }).shortMessage ?? error.message}</p>}
     </div>
   );
 }

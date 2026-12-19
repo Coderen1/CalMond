@@ -1,34 +1,61 @@
 @import "tailwindcss";
 
+/* MonDay paleti: tek vurgu (Monad moru), sıcak-nötr yüzeyler, aynı doygunlukta durum renkleri. */
+@theme {
+  --color-bg: #0e0e11;
+  --color-surface: #16161a;
+  --color-raised: #1d1d22;
+  --color-line: #27272e;
+  --color-line-strong: #34343c;
+  --color-ink: #ececf1;
+  --color-muted: #9a9aa5;
+  --color-faint: #6c6c77;
+
+  --color-accent: #836ef9;
+  --color-accent-hover: #9483fa;
+  --color-accent-soft: #c3b9fd;
+
+  --color-ok: #4cc38a;
+  --color-warn: #e0a84e;
+  --color-danger: #ef6b6b;
+  --color-idle: #4a4a54;
+
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
 :root {
-  --background: #0b0814;
-  --foreground: #ededf5;
   color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--color-bg);
+  color: var(--color-ink);
 }
 
-/* FullCalendar (monarch/purple, dark) → MonDay paleti */
+::selection {
+  background: color-mix(in oklab, var(--color-accent) 40%, transparent);
+}
+
+/* FullCalendar (monarch, dark) → MonDay paleti */
 .monday-cal[data-color-scheme="dark"] {
   --fc-monarch-background: transparent;
-  --fc-monarch-popover: #171126;
-  --fc-monarch-border: #27213a;
-  --fc-monarch-strong-border: #3a3252;
-  --fc-monarch-primary: #8b5cf6;
+  --fc-monarch-popover: var(--color-raised);
+  --fc-monarch-border: var(--color-line);
+  --fc-monarch-strong-border: var(--color-line-strong);
+  --fc-monarch-foreground: var(--color-ink);
+  --fc-monarch-muted-foreground: var(--color-muted);
+  --fc-monarch-faint-foreground: var(--color-faint);
+  --fc-monarch-primary: var(--color-accent);
   --fc-monarch-primary-foreground: #ffffff;
-  --fc-monarch-primary-over: #7c3aed;
-  --fc-monarch-primary-down: #6d28d9;
-  --fc-monarch-selected: #4c1d95;
-  --fc-monarch-selected-foreground: #ede9fe;
-  --fc-monarch-highlight: #8b5cf61f;
-  --fc-monarch-now: #f472b6;
+  --fc-monarch-primary-over: var(--color-accent-hover);
+  --fc-monarch-primary-down: var(--color-accent);
+  --fc-monarch-secondary: var(--color-raised);
+  --fc-monarch-secondary-foreground: var(--color-ink);
+  --fc-monarch-secondary-over: var(--color-line);
+  --fc-monarch-secondary-down: var(--color-line-strong);
+  --fc-monarch-selected: var(--color-raised);
+  --fc-monarch-selected-foreground: var(--color-ink);
+  --fc-monarch-highlight: color-mix(in oklab, var(--color-accent) 10%, transparent);
+  --fc-monarch-now: var(--color-accent);
+  --fc-monarch-outline: var(--color-accent);
 }

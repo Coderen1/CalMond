@@ -2,6 +2,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useQuery } from "@tanstack/react-query";
+import { AnimatePresence, motion } from "framer-motion";
 import { formatEther } from "viem";
 import type { CalendarItem } from "@/app/api/calendar/route";
 import { contractReady } from "@/lib/contract";
@@ -111,13 +112,13 @@ export default function Dashboard() {
     return (
       <div className="mx-auto mt-24 max-w-lg text-center">
         <h2 className="text-3xl font-semibold">
-          Takviminiz, <span className="text-violet-400">zincirde.</span>
+          Takviminiz, <span className="text-accent-soft">zincirde.</span>
         </h2>
-        <p className="mt-4 text-zinc-400">
+        <p className="mt-4 text-muted">
           Google Takvim&apos;e &ldquo;Cuma 10:00 Ozan&apos;a 5 MON gönder&rdquo; yaz. MonDay etkinliği okur, sen cüzdanınla onaylarsın,
           zamanı gelince Monad üzerinde otomatik çalışır.
         </p>
-        <p className="mt-6 text-sm text-zinc-500">Başlamak için sağ üstten Google ile giriş yap ve MetaMask&apos;ı bağla.</p>
+        <p className="mt-6 text-sm text-faint">Başlamak için sağ üstten Google ile giriş yap ve MetaMask&apos;ı bağla.</p>
       </div>
     );
 
@@ -133,7 +134,7 @@ export default function Dashboard() {
       />
 
       {!contractReady && (
-        <p className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-2 text-sm text-amber-300">
+        <p className="rounded-xl border border-warn/30 bg-warn/5 px-4 py-2 text-sm text-warn">
           Kontrat adresi henüz yok (shared/addresses.json). Analiz çalışır, cüzdanla onay deploy sonrası açılır.
         </p>
       )}
@@ -160,7 +161,7 @@ export default function Dashboard() {
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold">Takvim</h2>
-                <p className="text-sm text-zinc-400">Etkinliğin rengi, bağlı ödemenin zincirdeki durumunu gösterir.</p>
+                <p className="text-sm text-muted">Etkinliğin rengi, bağlı ödemenin zincirdeki durumunu gösterir.</p>
               </div>
               <Legend />
             </div>
@@ -169,7 +170,7 @@ export default function Dashboard() {
           <section className="space-y-3">
             <div>
               <h2 className="text-lg font-semibold">Zincirdeki ödemeler</h2>
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-muted">
                 Cüzdanınla kilitlediğin ödemeler. Zamanı gelmeden iptal edebilirsin; çalışmazsa süre dolunca geri çekersin.
               </p>
             </div>
@@ -200,49 +201,59 @@ function NextUp({
 }) {
   const p = next ?? lastDone;
   const who = p ? (nameFor(p.recipient) ?? `${p.recipient.slice(0, 6)}…${p.recipient.slice(-4)}`) : null;
+  const stateKey = p ? `${p.id}-${p.status}` : "empty";
   return (
-    <section className="rounded-3xl border border-zinc-800 bg-zinc-900/50 px-6 py-6 sm:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-6">
+    <section className="rounded-3xl border border-line bg-surface px-6 py-6 sm:px-8">
+      <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={stateKey}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -8 }}
+        transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
+        className="flex flex-wrap items-end justify-between gap-6"
+      >
         <div className="min-w-0">
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-muted">
             {next ? "Sıradaki ödeme" : lastDone ? "Son gerçekleşen ödeme" : "Henüz planlanmış ödeme yok"}
           </p>
           {p ? (
             <>
               <p className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-                {formatEther(p.amount)} MON <span className="text-zinc-500">→</span> {who}
+                {formatEther(p.amount)} MON <span className="text-faint">→</span> {who}
               </p>
-              <p className="mt-1 text-sm text-zinc-400">
+              <p className="mt-1 text-sm text-muted">
                 {title ? `${title} · ` : ""}
                 {fmt(Number(p.executeAfter) * 1000)}
               </p>
             </>
           ) : (
-            <p className="mt-1 max-w-xl text-lg text-zinc-300">
+            <p className="mt-1 max-w-xl text-lg text-ink/80">
               Google Takvim&apos;e &ldquo;Ozan&apos;a 0.01 MON gönder&rdquo; gibi bir etkinlik ekle, aşağıdan analiz et ve cüzdanınla onayla.
             </p>
           )}
         </div>
         {next ? (
           <div className="text-right">
-            <p className="text-sm text-zinc-400">Kalan süre</p>
+            <p className="text-sm text-muted">Kalan süre</p>
             <p className="text-4xl font-semibold sm:text-5xl">
               <Countdown to={new Date(Number(next.executeAfter) * 1000).toISOString()} />
             </p>
           </div>
         ) : lastDone ? (
-          <p className="flex items-center gap-2 text-lg text-emerald-300">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" /> Gerçekleşti
+          <p className="flex items-center gap-2 text-lg text-ok">
+            <span className="h-2.5 w-2.5 rounded-full bg-ok" /> Gerçekleşti
           </p>
         ) : null}
-      </div>
-      <p className="mt-5 border-t border-zinc-800 pt-4 text-sm text-zinc-400">
-        <span className="text-zinc-200">{summary.locked} MON</span> kilitli ·{" "}
-        <span className="text-zinc-200">{summary.scheduled}</span> planlandı ·{" "}
-        <span className="text-zinc-200">{summary.executed}</span> gerçekleşti
+      </motion.div>
+      </AnimatePresence>
+      <p className="mt-5 border-t border-line pt-4 text-sm text-muted">
+        <span className="text-ink">{summary.locked} MON</span> kilitli ·{" "}
+        <span className="text-ink">{summary.scheduled}</span> planlandı ·{" "}
+        <span className="text-ink">{summary.executed}</span> gerçekleşti
         {summary.closed > 0 && (
           <>
-            {" "}· <span className="text-zinc-200">{summary.closed}</span> iptal ya da süresi doldu
+            {" "}· <span className="text-ink">{summary.closed}</span> iptal ya da süresi doldu
           </>
         )}
       </p>
@@ -253,7 +264,7 @@ function NextUp({
 function Legend() {
   const keys = ["calendar", PaymentStatus.Scheduled, PaymentStatus.Executed, PaymentStatus.Cancelled, PaymentStatus.Expired];
   return (
-    <div className="flex flex-wrap gap-4 text-xs text-zinc-400">
+    <div className="flex flex-wrap gap-4 text-xs text-muted">
       {keys.map((k) => (
         <span key={k} className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm" style={{ background: STATUS_META[k].color }} />

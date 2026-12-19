@@ -66,14 +66,14 @@ export default function ScheduleButton({ intent, onScheduled }: Props) {
   }, [receiptData, onScheduled]);
 
   const base = "mt-4 rounded-xl px-4 py-2 text-sm font-medium";
-  const disabled = `${base} bg-violet-600 opacity-50`;
+  const disabled = `${base} bg-accent opacity-50`;
 
   if (!contractReady) return <button disabled className={disabled}>Kontrat deploy bekleniyor…</button>;
   if (!intent.recipientAddress) return <button disabled className={disabled}>Alıcı adresi çözülemedi</button>;
   if (!isConnected) return <button disabled className={disabled}>Önce MetaMask&apos;ı bağla</button>;
   if (chainId !== monadTestnet.id)
     return (
-      <button onClick={() => switchChain({ chainId: monadTestnet.id })} className={`${base} bg-amber-500 text-black`}>
+      <button onClick={() => switchChain({ chainId: monadTestnet.id })} className={`${base} bg-warn text-black`}>
         Monad Testnet&apos;e geç
       </button>
     );
@@ -81,14 +81,14 @@ export default function ScheduleButton({ intent, onScheduled }: Props) {
   if (hash) {
     return (
       <div className="mt-4 space-y-1 text-sm">
-        {receipt.isLoading && <p className="text-violet-300">İşlem onay bekliyor…</p>}
+        {receipt.isLoading && <p className="text-accent-soft">İşlem onay bekliyor…</p>}
         {receipt.isSuccess && receipt.data.status === "success" && (
-          <p className="text-emerald-400">Planlandı: fonlar kontratta kilitli.</p>
+          <p className="text-ok">Planlandı: fonlar kontratta kilitli.</p>
         )}
         {(receipt.isError || receipt.data?.status === "reverted") && (
-          <p className="text-red-400">İşlem başarısız oldu.</p>
+          <p className="text-danger">İşlem başarısız oldu.</p>
         )}
-        <a href={explorerTx(hash)} target="_blank" rel="noreferrer" className="text-violet-300 underline">
+        <a href={explorerTx(hash)} target="_blank" rel="noreferrer" className="text-accent-soft underline">
           Explorer&apos;da gör
         </a>
       </div>
@@ -108,12 +108,12 @@ export default function ScheduleButton({ intent, onScheduled }: Props) {
 
   return (
     <div>
-      <p className="mt-3 text-xs text-zinc-400">
+      <p className="mt-3 text-xs text-muted">
         Tahmini ağ ücreti:{" "}
         {fee !== null ? (
-          <span className="font-mono text-zinc-200">≈ {Number(formatEther(fee)).toPrecision(3)} MON</span>
+          <span className="font-mono text-ink">≈ {Number(formatEther(fee)).toPrecision(3)} MON</span>
         ) : gas.error ? (
-          <span className="text-red-400">
+          <span className="text-danger">
             hesaplanamadı ({(gas.error as { shortMessage?: string }).shortMessage ?? "işlem başarısız olabilir"})
           </span>
         ) : (
@@ -121,19 +121,19 @@ export default function ScheduleButton({ intent, onScheduled }: Props) {
         )}
       </p>
       {isPast && (
-        <p className="mt-1 text-xs text-amber-300">
+        <p className="mt-1 text-xs text-warn">
           Bu zaman geçmiş: onaylarsan executor ödemeyi hemen gerçekleştirir.
         </p>
       )}
       <button
         onClick={submit}
         disabled={isPending}
-        className={`${base} bg-violet-600 hover:bg-violet-500 disabled:opacity-60`}
+        className={`${base} bg-accent hover:bg-accent-hover disabled:opacity-60`}
       >
         {isPending ? "Cüzdanda onay bekleniyor…" : `Cüzdanla onayla ve ${intent.amount} MON kilitle`}
       </button>
       {error && (
-        <p className="mt-2 text-xs text-red-400">
+        <p className="mt-2 text-xs text-danger">
           {(error as { shortMessage?: string }).shortMessage ?? error.message.slice(0, 160)}{" "}
           <button onClick={() => reset()} className="underline">tekrar dene</button>
         </p>

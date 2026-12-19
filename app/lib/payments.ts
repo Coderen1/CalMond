@@ -10,13 +10,13 @@ export { PaymentStatus, type Payment };
 /** Takvim etkinliği henüz zincire gitmemişse "calendar" durumu. */
 export type UiStatus = PaymentStatus | "calendar";
 
-export const STATUS_META: Record<string, { label: string; color: string; pill: string }> = {
-  calendar: { label: "Takvim", color: "#3f3a52", pill: "bg-zinc-700/40 text-zinc-300" },
-  [PaymentStatus.Scheduled]: { label: "Planlandı", color: "#8b5cf6", pill: "bg-violet-500/15 text-violet-300" },
-  [PaymentStatus.PendingApproval]: { label: "Onay bekliyor", color: "#0ea5e9", pill: "bg-sky-500/15 text-sky-300" },
-  [PaymentStatus.Executed]: { label: "Gerçekleşti", color: "#10b981", pill: "bg-emerald-500/15 text-emerald-300" },
-  [PaymentStatus.Cancelled]: { label: "İptal edildi", color: "#52525b", pill: "bg-zinc-600/30 text-zinc-400" },
-  [PaymentStatus.Expired]: { label: "Süresi doldu", color: "#f59e0b", pill: "bg-amber-500/15 text-amber-300" },
+export const STATUS_META: Record<string, { label: string; color: string }> = {
+  calendar: { label: "Takvim", color: "#4a4a54" },
+  [PaymentStatus.Scheduled]: { label: "Planlandı", color: "#836ef9" },
+  [PaymentStatus.PendingApproval]: { label: "Onay bekliyor", color: "#6ea8f9" },
+  [PaymentStatus.Executed]: { label: "Gerçekleşti", color: "#4cc38a" },
+  [PaymentStatus.Cancelled]: { label: "İptal edildi", color: "#6c6c77" },
+  [PaymentStatus.Expired]: { label: "Süresi doldu", color: "#e0a84e" },
 };
 
 // RPC kotası paylaşılıyor (resmi RPC + Ankr): sadece zamanı yaklaşan ödeme varken sık oku.

@@ -17,11 +17,11 @@ export default function ConnectButton() {
         <button
           onClick={() => connect({ connector: mm, chainId: monadTestnet.id })}
           disabled={isPending}
-          className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-500 disabled:opacity-60"
+          className="rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
         >
           {isPending ? "Bağlanıyor…" : "MetaMask ile bağlan"}
         </button>
-        {error && <span className="text-xs text-red-400">{error.message.slice(0, 80)}</span>}
+        {error && <span className="text-xs text-danger">{error.message.slice(0, 80)}</span>}
       </div>
     );
   }
@@ -32,16 +32,16 @@ export default function ConnectButton() {
       {wrong ? (
         <button
           onClick={() => switchChain({ chainId: monadTestnet.id })}
-          className="rounded-xl bg-amber-500 px-3 py-2 font-medium text-black"
+          className="rounded-xl bg-warn px-3 py-2 font-medium text-black"
         >
           Monad Testnet&apos;e geç
         </button>
       ) : (
-        <span className="text-zinc-400">{bal ? `${Number(formatEther(bal.value)).toFixed(3)} MON` : ""}</span>
+        <span className="text-muted">{bal ? `${Number(formatEther(bal.value)).toFixed(3)} MON` : ""}</span>
       )}
       <button
         onClick={() => disconnect()}
-        className="rounded-xl border border-violet-500/40 px-3 py-2 font-mono text-violet-200 hover:bg-violet-500/10"
+        className="rounded-xl border border-line-strong px-3 py-2 font-mono text-accent-soft hover:bg-accent/10"
       >
         {address!.slice(0, 6)}…{address!.slice(-4)}
       </button>
