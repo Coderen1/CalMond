@@ -1,0 +1,20 @@
+{
+  "name": "monday-contracts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "hardhat build",
+    "test": "hardhat test",
+    "export-abi": "node scripts/export-abi.js",
+    "deploy:testnet": "hardhat ignition deploy ignition/modules/MonDayCore.ts --network monadTestnet"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ignition": "^3.1.11",
+    "@nomicfoundation/hardhat-toolbox-viem": "^5.0.7",
+    "@types/node": "^26.6.12",
+    "forge-std": "github:foundry-rs/forge-std#v1.9.7",
+    "hardhat": "^3.25.0",
+    "typescript": "~5.8",
+    "viem": "^2.58.14"
+  }
+}
