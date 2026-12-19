@@ -57,8 +57,13 @@ export async function POST(req: NextRequest) {
   }
 
   const intent = IntentSchema.safeParse(raw);
-  if (!intent.success || intent.data.action !== "TRANSFER") {
-    return Response.json({ error: "Not a valid transfer instruction", raw }, { status: 422 });
+  if (!intent.success) {
+    const issues = intent.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
+    console.warn("[parse] şema reddi:", issues, JSON.stringify(raw));
+    return Response.json({ error: `AI çıktısı geçersiz (${issues})`, raw }, { status: 422 });
+  }
+  if (intent.data.action !== "TRANSFER") {
+    return Response.json({ error: "Bu etkinlik bir ödeme talimatı değil", raw }, { status: 422 });
   }
 
   const result: ParsedIntent = {
