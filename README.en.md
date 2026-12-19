@@ -474,6 +474,6 @@ Recipient names resolve from [`app/data/address-book.json`](app/data/address-boo
 | **Eren Bülbül** | App: Next.js, Google OAuth and Calendar, Gemini integration, wallet flow, dashboard |
 | **Ozan Akdeniz** | Smart contract, tests, Monad testnet deployment, executor service |
 
-**Inspiration:** we credit **CalendeFi** as the conceptual inspiration for using the calendar as an interface for financial transactions. Our original contributions in MonDay: the non-custodial `MonDayCore` contract and its state machine, the contract-enforced executor model, the validation pipeline that separates AI output from authority (schema + address book + human approval), and the Monad-specific decisions (triggering on chain time, tight gas limits suited to gas-limit pricing, sending with `call`, redundant RPCs).
+**Our contributions:** the non-custodial `MonDayCore` contract and its state machine, the contract-enforced executor model, the validation pipeline that separates AI output from authority (schema + address book + human approval), and the Monad-specific decisions (triggering on chain time, tight gas limits suited to gas-limit pricing, sending with `call`, redundant RPCs).
 
 Built for Monad Blitz Kayseri V2. Thanks to [Monad](https://monad.xyz), [Google Gemini](https://ai.google.dev), [FullCalendar](https://fullcalendar.io), [viem](https://viem.sh) / [wagmi](https://wagmi.sh).

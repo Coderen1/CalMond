@@ -471,6 +471,6 @@ Alıcı isimleri [`app/data/address-book.json`](app/data/address-book.json) dosy
 | **Eren Bülbül** | Uygulama: Next.js, Google OAuth ve Calendar, Gemini entegrasyonu, cüzdan akışı, dashboard |
 | **Ozan Akdeniz** | Akıllı kontrat, testler, Monad testnet deploy'u, executor servisi |
 
-**İlham:** Takvimi bir finansal işlem arayüzü olarak kullanma fikri için **CalendeFi**'ye kavramsal ilham olarak teşekkür ederiz. MonDay'deki kendi katkılarımız: emanetsiz `MonDayCore` kontratı ve durum makinesi, kontratın zorladığı executor modeli, AI çıktısını yetkiden ayıran doğrulama hattı (şema + adres defteri + insan onayı) ve Monad'a özgü kararlar (zincir zamanına dayalı tetikleme, gas limitine göre ücretlendirmeye uygun dar limitler, `call` ile gönderim, yedekli RPC).
+**Özgün katkılarımız:** emanetsiz `MonDayCore` kontratı ve durum makinesi, kontratın zorladığı executor modeli, AI çıktısını yetkiden ayıran doğrulama hattı (şema + adres defteri + insan onayı) ve Monad'a özgü kararlar (zincir zamanına dayalı tetikleme, gas limitine göre ücretlendirmeye uygun dar limitler, `call` ile gönderim, yedekli RPC).
 
 Monad Blitz Kayseri V2 için geliştirildi. Teşekkürler: [Monad](https://monad.xyz), [Google Gemini](https://ai.google.dev), [FullCalendar](https://fullcalendar.io), [viem](https://viem.sh) / [wagmi](https://wagmi.sh).
