@@ -2,6 +2,7 @@ import ConnectButton from "@/components/ConnectButton";
 import GoogleButton from "@/components/GoogleButton";
 import Dashboard from "@/components/Dashboard";
 import Logo from "@/components/Logo";
+import { ContractLink } from "@/components/TrustPanel";
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
             <Logo />
             <span className="hidden text-sm text-muted lg:inline">Takviminden zincire ödeme</span>
           </h1>
+          <ContractLink className="ml-auto mr-1 hidden xl:inline-flex" />
           <div className="flex items-center gap-2 sm:gap-3">
             <GoogleButton />
             <ConnectButton />

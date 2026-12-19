@@ -15,6 +15,7 @@ import RollingCountdown from "./RollingCountdown";
 import { ArrowRight, CalendarPlus, CalendarRange, CircleCheck, CircleSlash, Clock3, Link2, Lock } from "lucide-react";
 import CalendarView, { type CalEvent } from "./CalendarView";
 import PaymentsList from "./PaymentsList";
+import TrustPanel from "./TrustPanel";
 import ExecutedToasts from "./ExecutedToasts";
 
 class HttpError extends Error {
@@ -190,6 +191,8 @@ export default function Dashboard() {
           </section>
         </div>
       </div>
+
+      <TrustPanel />
     </div>
   );
 }
