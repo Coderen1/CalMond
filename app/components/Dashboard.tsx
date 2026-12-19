@@ -6,8 +6,10 @@ import { formatEther } from "viem";
 import type { CalendarItem } from "@/app/api/calendar/route";
 import { contractReady } from "@/lib/contract";
 import { useLinks } from "@/lib/links";
-import { PaymentStatus, STATUS_META, usePayments } from "@/lib/payments";
-import CalendarPanel from "./CalendarPanel";
+import { PaymentStatus, STATUS_META, usePayments, type Payment } from "@/lib/payments";
+import { nameFor } from "@/lib/addressBook";
+import CalendarPanel, { fmt } from "./CalendarPanel";
+import Countdown from "./Countdown";
 import CalendarView, { type CalEvent } from "./CalendarView";
 import PaymentsList from "./PaymentsList";
 import ExecutedToasts from "./ExecutedToasts";
@@ -82,18 +84,21 @@ export default function Dashboard() {
     return { calEvents: out, txByPaymentId: tx, titleByPaymentId: titles };
   }, [cal.data, links, payments, paymentsById]);
 
-  const stats = useMemo(() => {
-    const count = (s: PaymentStatus) => payments.filter((p) => p.status === s).length;
+  const summary = useMemo(() => {
+    const count = (st: PaymentStatus) => payments.filter((p) => p.status === st).length;
     const locked = payments
       .filter((p) => p.status === PaymentStatus.Scheduled)
       .reduce((sum, p) => sum + p.amount, BigInt(0));
-    return [
-      { label: "Kilitli fon", value: `${Number(formatEther(locked)).toLocaleString("tr-TR", { maximumFractionDigits: 4 })} MON`, color: "#a78bfa" },
-      { label: "Planlandı", value: count(PaymentStatus.Scheduled), color: STATUS_META[PaymentStatus.Scheduled].color },
-      { label: "Gerçekleşti", value: count(PaymentStatus.Executed), color: STATUS_META[PaymentStatus.Executed].color },
-      { label: "İptal / süresi doldu", value: count(PaymentStatus.Cancelled) + count(PaymentStatus.Expired), color: STATUS_META[PaymentStatus.Cancelled].color },
-    ];
+    return {
+      locked: Number(formatEther(locked)).toLocaleString("tr-TR", { maximumFractionDigits: 4 }),
+      scheduled: count(PaymentStatus.Scheduled),
+      executed: count(PaymentStatus.Executed),
+      closed: count(PaymentStatus.Cancelled) + count(PaymentStatus.Expired),
+    };
   }, [payments]);
+
+  const next = payments.find((p) => p.status === PaymentStatus.Scheduled);
+  const lastDone = [...payments].reverse().find((p) => p.status === PaymentStatus.Executed);
 
   const onSelect = useCallback((s: { calendarId?: string; paymentId?: string }) => {
     setSelected(s);
@@ -117,19 +122,15 @@ export default function Dashboard() {
     );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <ExecutedToasts payments={payments} />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
-            <div className="flex items-center gap-2 text-xs text-zinc-400">
-              <span className="h-2 w-2 rounded-full" style={{ background: s.color }} />
-              {s.label}
-            </div>
-            <div className="mt-1 text-2xl font-semibold tabular-nums">{s.value}</div>
-          </div>
-        ))}
-      </div>
+
+      <NextUp
+        next={next}
+        lastDone={lastDone}
+        title={next ? titleByPaymentId.get(next.id.toString()) : lastDone ? titleByPaymentId.get(lastDone.id.toString()) : undefined}
+        summary={summary}
+      />
 
       {!contractReady && (
         <p className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-2 text-sm text-amber-300">
@@ -137,21 +138,7 @@ export default function Dashboard() {
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <div className="space-y-6">
-          <CalendarView events={calEvents} onSelect={onSelect} />
-          <Legend />
-          <section className="space-y-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Zincirdeki ödemeler</h2>
-            <PaymentsList
-              payments={payments}
-              txByPaymentId={txByPaymentId}
-              titleByPaymentId={titleByPaymentId}
-              selectedId={selected.paymentId ?? null}
-              onChanged={refetch}
-            />
-          </section>
-        </div>
+      <div className="grid gap-8 lg:grid-cols-[420px_minmax(0,1fr)]">
         <CalendarPanel
           events={cal.data}
           loading={cal.isFetching}
@@ -168,8 +155,98 @@ export default function Dashboard() {
           selectedId={selected.calendarId ?? null}
           onScheduled={refetch}
         />
+        <div className="min-w-0 space-y-8">
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold">Takvim</h2>
+                <p className="text-sm text-zinc-400">Etkinliğin rengi, bağlı ödemenin zincirdeki durumunu gösterir.</p>
+              </div>
+              <Legend />
+            </div>
+            <CalendarView events={calEvents} onSelect={onSelect} />
+          </section>
+          <section className="space-y-3">
+            <div>
+              <h2 className="text-lg font-semibold">Zincirdeki ödemeler</h2>
+              <p className="text-sm text-zinc-400">
+                Cüzdanınla kilitlediğin ödemeler. Zamanı gelmeden iptal edebilirsin; çalışmazsa süre dolunca geri çekersin.
+              </p>
+            </div>
+            <PaymentsList
+              payments={payments}
+              txByPaymentId={txByPaymentId}
+              titleByPaymentId={titleByPaymentId}
+              selectedId={selected.paymentId ?? null}
+              onChanged={refetch}
+            />
+          </section>
+        </div>
       </div>
     </div>
+  );
+}
+
+function NextUp({
+  next,
+  lastDone,
+  title,
+  summary,
+}: {
+  next: Payment | undefined;
+  lastDone: Payment | undefined;
+  title: string | undefined;
+  summary: { locked: string; scheduled: number; executed: number; closed: number };
+}) {
+  const p = next ?? lastDone;
+  const who = p ? (nameFor(p.recipient) ?? `${p.recipient.slice(0, 6)}…${p.recipient.slice(-4)}`) : null;
+  return (
+    <section className="rounded-3xl border border-zinc-800 bg-zinc-900/50 px-6 py-6 sm:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="min-w-0">
+          <p className="text-sm text-zinc-400">
+            {next ? "Sıradaki ödeme" : lastDone ? "Son gerçekleşen ödeme" : "Henüz planlanmış ödeme yok"}
+          </p>
+          {p ? (
+            <>
+              <p className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+                {formatEther(p.amount)} MON <span className="text-zinc-500">→</span> {who}
+              </p>
+              <p className="mt-1 text-sm text-zinc-400">
+                {title ? `${title} · ` : ""}
+                {fmt(Number(p.executeAfter) * 1000)}
+              </p>
+            </>
+          ) : (
+            <p className="mt-1 max-w-xl text-lg text-zinc-300">
+              Google Takvim&apos;e &ldquo;Ozan&apos;a 0.01 MON gönder&rdquo; gibi bir etkinlik ekle, aşağıdan analiz et ve cüzdanınla onayla.
+            </p>
+          )}
+        </div>
+        {next ? (
+          <div className="text-right">
+            <p className="text-sm text-zinc-400">Kalan süre</p>
+            <p className="text-4xl font-semibold sm:text-5xl">
+              <Countdown to={new Date(Number(next.executeAfter) * 1000).toISOString()} />
+            </p>
+          </div>
+        ) : lastDone ? (
+          <p className="flex items-center gap-2 text-lg text-emerald-300">
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" /> Gerçekleşti
+          </p>
+        ) : null}
+      </div>
+      <p className="mt-5 border-t border-zinc-800 pt-4 text-sm text-zinc-400">
+        <span className="text-zinc-200">{summary.locked} MON</span> kilitli ·{" "}
+        <span className="text-zinc-200">{summary.scheduled}</span> planlandı ·{" "}
+        <span className="text-zinc-200">{summary.executed}</span> gerçekleşti
+        {summary.closed > 0 && (
+          <>
+            {" "}· <span className="text-zinc-200">{summary.closed}</span> iptal ya da süresi doldu
+          </>
+        )}
+      </p>
+    </section>
   );
 }
 

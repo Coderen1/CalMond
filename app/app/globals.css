@@ -12,11 +12,7 @@
 }
 
 body {
-  background:
-    radial-gradient(1200px 600px at 80% -10%, rgb(124 58 237 / 0.18), transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, rgb(139 92 246 / 0.10), transparent 60%),
-    var(--background);
-  background-attachment: fixed;
+  background: var(--background);
   color: var(--foreground);
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }

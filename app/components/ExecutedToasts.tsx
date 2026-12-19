@@ -41,9 +41,9 @@ export default function ExecutedToasts({ payments }: { payments: Payment[] }) {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, x: 40 }}
-            className="pointer-events-auto rounded-2xl border border-emerald-500/40 bg-zinc-950/95 px-5 py-4 shadow-2xl shadow-emerald-500/10"
+            className="pointer-events-auto rounded-2xl border border-emerald-500/40 bg-zinc-950/95 px-5 py-4"
           >
-            <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400">Ödeme gerçekleşti #{t.id}</div>
+            <div className="text-sm font-semibold text-emerald-300">Ödeme gerçekleşti</div>
             <div className="mt-1 text-sm">{t.text}</div>
             <a
               href={explorerAddress(t.recipient)}

@@ -59,7 +59,7 @@ export default function PaymentsList({ payments, txByPaymentId, titleByPaymentId
                 <Countdown to={new Date(due).toISOString()} />
               </span>
             )}
-            <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${meta.pill}`}>{meta.label}</span>
+            <span className="text-sm text-zinc-300">{meta.label}</span>
             {tx && (
               <a href={explorerTx(tx)} target="_blank" rel="noreferrer" className="text-xs text-violet-300 underline">
                 Explorer

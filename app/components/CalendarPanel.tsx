@@ -54,8 +54,11 @@ export default function CalendarPanel({
 
   return (
     <section className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Takvim etkinlikleri</h2>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">Takvim etkinlikleri</h2>
+          <p className="text-sm text-zinc-400">Önümüzdeki 14 gün, sadece senin oluşturduğun etkinlikler.</p>
+        </div>
         <button
           onClick={onRefresh}
           disabled={loading}
@@ -91,14 +94,8 @@ export default function CalendarPanel({
                     {fmt(ev.start)} · <Countdown to={ev.start} />
                   </div>
                 </div>
-                {meta ? (
-                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${meta.pill}`}>
-                    {meta.label}
-                  </span>
-                ) : link ? (
-                  <span className="shrink-0 rounded-full bg-violet-500/15 px-2.5 py-1 text-xs text-violet-300">
-                    Planlandı
-                  </span>
+                {link ? (
+                  <StatusText color={meta?.color ?? STATUS_META[0].color} label={meta?.label ?? "Planlandı"} />
                 ) : (
                   <button
                     onClick={() => parse(ev)}
@@ -172,5 +169,14 @@ function IntentCard({
       </dl>
       <ScheduleButton intent={intent} onScheduled={onScheduled} />
     </motion.div>
+  );
+}
+
+export function StatusText({ color, label }: { color: string; label: string }) {
+  return (
+    <span className="flex shrink-0 items-center gap-2 text-sm text-zinc-200">
+      <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />
+      {label}
+    </span>
   );
 }
