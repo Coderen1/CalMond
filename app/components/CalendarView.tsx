@@ -47,6 +47,7 @@ export default function CalendarView({ events, onSelect }: Props) {
           start: e.start,
           end: e.end,
           color: e.color,
+          textColor: "#ffffff",
           extendedProps: { calendarId: e.calendarId, paymentId: e.paymentId },
         }))}
         eventClick={(info) => {
