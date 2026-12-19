@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-4d5bf5379666ca1e5d47d4d91828e1e29d5e2111",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.25.0"
+  },
+  "userSourceNameMap": {
+    "src/MonDayCore.sol": "project/src/MonDayCore.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/src/MonDayCore.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\n\n/// @title MonDayCore\n/// @notice Takvimden planlanan MON ödemelerini kilitler ve zamanı gelince alıcıya gönderir.\n/// @dev Güvenlik kuralları:\n///  - Fon sadece kayıtlı alıcıya, kayıtlı tutarda gider (executor bunları değiştiremez).\n///  - executeAfter'dan önce ve expiresAt'ten sonra çalışmaz.\n///  - Her ödeme bir kez çalışır (status kontrolü).\n///  - Checks-effects-interactions + nonReentrant.\n///  - Monad'da soğuk erişim pahalı olduğundan transfer/send (2300 gas) yerine call kullanılır.\ncontract MonDayCore {\n    // ---------------------------------------------------------------------\n    // Types\n    // ---------------------------------------------------------------------\n\n    enum PaymentStatus {\n        Scheduled,\n        PendingApproval, // P1: multisig için ayrıldı\n        Executed,\n        Cancelled,\n        Expired\n    }\n\n    struct Payment {\n        uint256 id;\n        address owner;\n        address recipient;\n        uint256 amount;\n        uint256 executeAfter;\n        uint256 expiresAt;\n        PaymentStatus status;\n    }\n\n    // ---------------------------------------------------------------------\n    // Storage\n    // ---------------------------------------------------------------------\n\n    /// @notice Bir sonraki ödemenin id'si. id'ler 1'den başlar (0 = yok).\n    uint256 public nextPaymentId = 1;\n\n    mapping(uint256 => Payment) private _payments;\n    mapping(address => uint256[]) private _ownerPaymentIds;\n\n    uint256 private _locked = 1;\n\n    // ---------------------------------------------------------------------\n    // Events\n    // ---------------------------------------------------------------------\n\n    event PaymentScheduled(\n        uint256 indexed id,\n        address indexed owner,\n        address indexed recipient,\n        uint256 amount,\n        uint256 executeAfter,\n        uint256 expiresAt\n    );\n    event PaymentExecuted(uint256 indexed id);\n    event PaymentCancelled(uint256 indexed id);\n    /// @notice Süresi dolan ödemenin fonu sahibine döndüğünde.\n    event PaymentExpired(uint256 indexed id);\n\n    // ---------------------------------------------------------------------\n    // Errors\n    // ---------------------------------------------------------------------\n\n    error InvalidRecipient();\n    error InvalidAmount();\n    error InvalidTimeWindow();\n    error PaymentNotFound();\n    error NotOwner();\n    error NotScheduled();\n    error TooEarly();\n    error PaymentHasExpired();\n    error NotExpiredYet();\n    error TransferFailed();\n    error Reentrancy();\n\n    // ---------------------------------------------------------------------\n    // Modifiers\n    // ---------------------------------------------------------------------\n\n    modifier nonReentrant() {\n        if (_locked != 1) revert Reentrancy();\n        _locked = 2;\n        _;\n        _locked = 1;\n    }\n\n    // ---------------------------------------------------------------------\n    // P0\n    // ---------------------------------------------------------------------\n\n    /// @notice Gönderilen MON'u kilitler ve ödeme planlar.\n    /// @param recipient Alıcı (sonradan değiştirilemez).\n    /// @param executeAfter Bu zamandan (unix sn) itibaren çalıştırılabilir.\n    /// @param expiresAt Bu zamandan itibaren çalıştırılamaz; fon sahibine çekilebilir.\n    function schedulePayment(address recipient, uint256 executeAfter, uint256 expiresAt)\n        external\n        payable\n        returns (uint256 id)\n    {\n        if (recipient == address(0)) revert InvalidRecipient();\n        if (msg.value == 0) revert InvalidAmount();\n        if (expiresAt <= executeAfter || expiresAt <= block.timestamp) revert InvalidTimeWindow();\n\n        id = nextPaymentId++;\n        _payments[id] = Payment({\n            id: id,\n            owner: msg.sender,\n            recipient: recipient,\n            amount: msg.value,\n            executeAfter: executeAfter,\n            expiresAt: expiresAt,\n            status: PaymentStatus.Scheduled\n        });\n        _ownerPaymentIds[msg.sender].push(id);\n\n        emit PaymentScheduled(id, msg.sender, recipient, msg.value, executeAfter, expiresAt);\n    }\n\n    /// @notice Zamanı gelmiş ödemeyi kayıtlı alıcıya gönderir. Herkes çağırabilir (executor).\n    function executePayment(uint256 id) external nonReentrant {\n        Payment storage p = _existing(id);\n        if (p.status != PaymentStatus.Scheduled) revert NotScheduled();\n        if (block.timestamp < p.executeAfter) revert TooEarly();\n        if (block.timestamp >= p.expiresAt) revert PaymentHasExpired();\n\n        p.status = PaymentStatus.Executed;\n        emit PaymentExecuted(id);\n\n        _send(p.recipient, p.amount);\n    }\n\n    /// @notice Sahibi planlanmış ödemeyi iptal eder, fon hemen geri döner.\n    function cancelPayment(uint256 id) external nonReentrant {\n        Payment storage p = _existing(id);\n        if (msg.sender != p.owner) revert NotOwner();\n        if (p.status != PaymentStatus.Scheduled) revert NotScheduled();\n\n        p.status = PaymentStatus.Cancelled;\n        emit PaymentCancelled(id);\n\n        _send(p.owner, p.amount);\n    }\n\n    /// @notice Süresi dolmuş (çalışmamış) ödemenin fonunu sahibine geri gönderir.\n    /// @dev Fon her zaman sahibine gider; bu yüzden herkes tetikleyebilir.\n    ///      İptal edilen ödemelerde fon cancelPayment içinde zaten iade edilir.\n    function withdrawAvailableFunds(uint256 id) external nonReentrant {\n        Payment storage p = _existing(id);\n        if (p.status != PaymentStatus.Scheduled) revert NotScheduled();\n        if (block.timestamp < p.expiresAt) revert NotExpiredYet();\n\n        p.status = PaymentStatus.Expired;\n        emit PaymentExpired(id);\n\n        _send(p.owner, p.amount);\n    }\n\n    // ---------------------------------------------------------------------\n    // Views\n    // ---------------------------------------------------------------------\n\n    /// @notice Ödeme detayları. Süresi dolmuş ama fonu çekilmemiş ödeme Expired olarak döner.\n    function getPaymentDetails(uint256 id) external view returns (Payment memory p) {\n        p = _payments[id];\n        if (p.owner == address(0)) revert PaymentNotFound();\n        if (p.status == PaymentStatus.Scheduled && block.timestamp >= p.expiresAt) {\n            p.status = PaymentStatus.Expired;\n        }\n    }\n\n    /// @notice Bir cüzdanın planladığı tüm ödeme id'leri (dashboard için).\n    function getOwnerPaymentIds(address owner) external view returns (uint256[] memory) {\n        return _ownerPaymentIds[owner];\n    }\n\n    /// @notice Şu an çalıştırılabilir mi? (executor için)\n    function isExecutable(uint256 id) external view returns (bool) {\n        Payment storage p = _payments[id];\n        return p.owner != address(0) && p.status == PaymentStatus.Scheduled\n            && block.timestamp >= p.executeAfter && block.timestamp < p.expiresAt;\n    }\n\n    // ---------------------------------------------------------------------\n    // Internal\n    // ---------------------------------------------------------------------\n\n    function _existing(uint256 id) private view returns (Payment storage p) {\n        p = _payments[id];\n        if (p.owner == address(0)) revert PaymentNotFound();\n    }\n\n    function _send(address to, uint256 amount) private {\n        (bool ok,) = payable(to).call{value: amount}(\"\");\n        if (!ok) revert TransferFailed();\n    }\n}\n"
+      }
+    }
+  }
+}
