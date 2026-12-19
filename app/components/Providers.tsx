@@ -6,7 +6,8 @@ import { SessionProvider } from "next-auth/react";
 import { wagmiConfig } from "@/lib/wagmi";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
-  const [qc] = useState(() => new QueryClient());
+  // Pencere odağında yeniden okuma kapalı: RPC kotası paylaşılıyor.
+  const [qc] = useState(() => new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } }));
   return (
     <SessionProvider refetchInterval={5 * 60}>
       <WagmiProvider config={wagmiConfig}>

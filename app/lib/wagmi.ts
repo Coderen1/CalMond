@@ -6,6 +6,6 @@ import { monadTestnet } from "./chain";
 export const wagmiConfig = createConfig({
   chains: [monadTestnet],
   connectors: [injected({ target: "metaMask" })],
-  transports: { [monadTestnet.id]: fallback(monadTestnet.rpcUrls.default.http.map((u) => http(u))) },
+  transports: { [monadTestnet.id]: fallback(monadTestnet.rpcUrls.default.http.map((u) => http(u, { batch: true }))) },
   ssr: true,
 });
