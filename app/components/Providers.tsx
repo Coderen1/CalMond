@@ -8,7 +8,7 @@ import { wagmiConfig } from "@/lib/wagmi";
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [qc] = useState(() => new QueryClient());
   return (
-    <SessionProvider>
+    <SessionProvider refetchInterval={5 * 60}>
       <WagmiProvider config={wagmiConfig}>
         <QueryClientProvider client={qc}>{children}</QueryClientProvider>
       </WagmiProvider>

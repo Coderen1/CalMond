@@ -12,16 +12,28 @@ import CalendarView, { type CalEvent } from "./CalendarView";
 import PaymentsList from "./PaymentsList";
 import ExecutedToasts from "./ExecutedToasts";
 
+class HttpError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
 async function fetchCalendar(): Promise<CalendarItem[]> {
   const r = await fetch("/api/calendar");
   const j = await r.json();
-  if (!r.ok) throw new Error(j.error ?? r.statusText);
+  if (r.status === 401) throw new HttpError(401, "Google oturumunun süresi doldu: çıkış yapıp tekrar giriş yap.");
+  if (!r.ok) throw new HttpError(r.status, j.error ?? r.statusText);
   return j.items;
 }
 
 export default function Dashboard() {
   const { data: session, status } = useSession();
-  const cal = useQuery({ queryKey: ["calendar"], queryFn: fetchCalendar, enabled: !!session });
+  const cal = useQuery({
+    queryKey: ["calendar"],
+    queryFn: fetchCalendar,
+    enabled: !!session && !session.error,
+    retry: (n, e) => !(e instanceof HttpError && e.status === 401) && n < 2,
+  });
   const { payments, refetch } = usePayments();
   const links = useLinks();
   const [selected, setSelected] = useState<{ calendarId?: string; paymentId?: string }>({});
@@ -143,7 +155,13 @@ export default function Dashboard() {
         <CalendarPanel
           events={cal.data}
           loading={cal.isFetching}
-          error={cal.error ? String(cal.error.message) : null}
+          error={
+            session.error
+              ? "Google oturumunun süresi doldu: çıkış yapıp tekrar giriş yap."
+              : cal.error
+                ? String(cal.error.message)
+                : null
+          }
           onRefresh={() => cal.refetch()}
           links={links}
           paymentsById={paymentsById}
