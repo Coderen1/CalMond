@@ -4,6 +4,7 @@ import { useSession } from "next-auth/react";
 import type { CalendarItem } from "@/app/api/calendar/route";
 import type { ParsedIntent } from "@/lib/intent";
 import Countdown from "./Countdown";
+import ScheduleButton, { EXPIRY_WINDOW_SEC } from "./ScheduleButton";
 
 type ParseState = { loading?: boolean; error?: string; intent?: ParsedIntent };
 
@@ -107,6 +108,13 @@ function IntentCard({ intent }: { intent: ParsedIntent }) {
       ),
     ],
     ["Zaman", fmt(intent.executionTime)],
+    [
+      "Son geçerlilik",
+      <span key="exp" className="text-zinc-400">
+        {fmt(new Date(new Date(intent.executionTime).getTime() + EXPIRY_WINDOW_SEC * 1000).toISOString())}{" "}
+        (çalışmazsa fon geri çekilebilir)
+      </span>,
+    ],
     ["Tekrarlı", intent.recurring ? "Evet" : "Hayır"],
     ["Gerekli onay", intent.requiredApprovals],
   ];
@@ -120,13 +128,7 @@ function IntentCard({ intent }: { intent: ParsedIntent }) {
           </div>
         ))}
       </dl>
-      <button
-        disabled
-        title="Kontrat deploy edilince aktif olacak"
-        className="mt-4 rounded-xl bg-violet-600 px-4 py-2 text-sm font-medium opacity-50"
-      >
-        Cüzdanla onayla ve fonları kilitle (yakında)
-      </button>
+      <ScheduleButton intent={intent} />
     </div>
   );
 }
