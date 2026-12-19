@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   createPublicClient,
   createWalletClient,
+  fallback,
   formatEther,
   http,
   BaseError,
@@ -20,7 +21,12 @@ const abi = JSON.parse(readFileSync(join(sharedDir, "MonDayCore.abi.json"), "utf
 const addresses = JSON.parse(readFileSync(join(sharedDir, "addresses.json"), "utf8"));
 
 const CONTRACT = process.env.MONDAY_CORE_ADDRESS || addresses.MonDayCore;
-const RPC_URL = process.env.MONAD_RPC_URL || monadTestnet.rpcUrls.default.http[0];
+// Virgülle ayrılmış liste; ilki hata verir/limit aşılırsa sıradakine geçilir.
+// Varsayılan Ankr önde: resmi RPC (20 rps, IP başına) aynı ağdaki app ile paylaşılıp limite takılıyor.
+const RPC_URLS = (process.env.MONAD_RPC_URL || "https://rpc.ankr.com/monad_testnet,https://testnet-rpc.monad.xyz")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 const PRIVATE_KEY = process.env.EXECUTOR_PRIVATE_KEY;
 const POLL_MS = Number(process.env.POLL_INTERVAL_MS || 3000);
 const MAX_RETRIES = Number(process.env.MAX_RETRIES || 5);
@@ -34,7 +40,7 @@ const Status = { Scheduled: 0, PendingApproval: 1, Executed: 2, Cancelled: 3, Ex
 const STATUS_NAME = Object.fromEntries(Object.entries(Status).map(([k, v]) => [v, k]));
 
 const account = privateKeyToAccount(PRIVATE_KEY);
-const transport = http(RPC_URL);
+const transport = fallback(RPC_URLS.map((url) => http(url, { retryCount: 1 })));
 const publicClient = createPublicClient({ chain: monadTestnet, transport });
 const walletClient = createWalletClient({ chain: monadTestnet, transport, account });
 const core = { address: CONTRACT, abi };
@@ -175,7 +181,7 @@ async function main() {
   const balance = await publicClient.getBalance({ address: account.address });
 
   console.log("──────────────── MonDay Executor ────────────────");
-  log("🔗", `RPC ${RPC_URL} (chainId ${chainId})`);
+  log("🔗", `RPC ${RPC_URLS.join(" → ")} (chainId ${chainId})`);
   log("📄", `MonDayCore ${CONTRACT}`);
   log("👛", `executor ${account.address} · bakiye ${formatEther(balance)} MON`);
   if (balance === 0n) log("⚠️", "executor cüzdanında MON yok, gas ödenemez (faucet.monad.xyz)");
@@ -183,31 +189,22 @@ async function main() {
   await syncFromChain();
   log("🔄", `zincirden yüklendi: ${queue.size} bekleyen ödeme`);
 
-  // Anlık bildirim için event dinle; kaçan olursa periyodik sync zaten yakalar.
+  // Anlık bildirim için tüm eventleri TEK filtreyle dinle (RPC limitini korumak için);
+  // kaçan olursa periyodik sync zaten yakalar.
   publicClient.watchContractEvent({
     ...core,
-    eventName: "PaymentScheduled",
     pollingInterval: POLL_MS,
-    onLogs: async (logs) => {
+    onLogs: (logs) => {
       for (const l of logs) {
-        log("🔔", `PaymentScheduled #${l.args.id} (${formatEther(l.args.amount)} MON)`);
+        if (l.eventName === "PaymentScheduled") {
+          log("🔔", `PaymentScheduled #${l.args.id} (${formatEther(l.args.amount)} MON)`);
+        } else if (l.eventName === "PaymentCancelled" || l.eventName === "PaymentExecuted") {
+          if (queue.delete(l.args.id)) log("🔔", `${l.eventName} #${l.args.id}, kuyruktan çıkarıldı`);
+        }
       }
     },
     onError: (err) => log("⚠️", `event dinleme hatası: ${shortMsg(err)}`),
   });
-  for (const eventName of ["PaymentCancelled", "PaymentExecuted"]) {
-    publicClient.watchContractEvent({
-      ...core,
-      eventName,
-      pollingInterval: POLL_MS,
-      onLogs: (logs) => {
-        for (const l of logs) {
-          if (queue.delete(l.args.id)) log("🔔", `${eventName} #${l.args.id}, kuyruktan çıkarıldı`);
-        }
-      },
-      onError: () => {},
-    });
-  }
 
   tick();
 }
