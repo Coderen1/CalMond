@@ -15,9 +15,9 @@
 [![viem](https://img.shields.io/badge/viem%20%2B%20wagmi-2%20%2F%203-047857?style=flat-square)](app/lib/wagmi.ts)
 [![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-4285F4?style=flat-square&logo=googlegemini&logoColor=white)](app/app/api/parse/route.ts)
 
-[**Kontrat (Explorer)**](https://testnet.monadvision.com/address/0xA45F7e6835525F0Ed4D92807FA54674F3817339c) · [Nasıl çalışır](#nasıl-çalışır) · [Neden blockchain?](#neden-blockchain) · [Neden Monad?](#neden-monad) · [Doğrula](#demo-ve-doğrulama)
+[**Canlı demo**](https://monday-psi-smoky.vercel.app) · [**Kontrat (Explorer)**](https://testnet.monadvision.com/address/0xA45F7e6835525F0Ed4D92807FA54674F3817339c) · [Nasıl çalışır](#nasıl-çalışır) · [Neden blockchain?](#neden-blockchain) · [Neden Monad?](#neden-monad) · [Doğrula](#demo-ve-doğrulama)
 
-<sub>Monad Blitz Kayseri V2 için geliştirildi. Uygulama şu an yerelde çalışıyor; barındırılan bir canlı demo yok.</sub>
+<sub>Monad Blitz Kayseri V2 için geliştirildi. Canlı demo: [monday-psi-smoky.vercel.app](https://monday-psi-smoky.vercel.app) (Google girişi şu an yalnızca eklenen test kullanıcılarına açık).</sub>
 
 </div>
 
@@ -333,6 +333,8 @@ AI, MonDay'de **öneri üreten** bir bileşendir; finansal yetki asla AI'dan gel
 
 ## Demo ve doğrulama
 
+**Canlı uygulama:** [monday-psi-smoky.vercel.app](https://monday-psi-smoky.vercel.app). Google OAuth istemcisi "Testing" modunda olduğu için giriş yalnızca **Test users** listesindeki hesaplarla yapılabilir.
+
 **Zincirde bağımsız doğrulama (uygulamayı çalıştırmadan)**
 
 1. Kontratı aç: [`0xA45F…339c` on MonadVision](https://testnet.monadvision.com/address/0xA45F7e6835525F0Ed4D92807FA54674F3817339c). Kontrata gönderilen işlemleri görürsün: kullanıcıların planlama işlemleri ve executor'un çalıştırma işlemleri (executor adresi `0x93F6…9EBE`).
@@ -456,7 +458,7 @@ Alıcı isimleri [`app/data/address-book.json`](app/data/address-book.json) dosy
 - Yalnızca **Monad testnet** ve yalnızca yerel token **MON**.
 - **Tekrarlayan ödeme ve multisig uygulanmadı.** AI bu alanları ayrıştırıp onay kartında gösterir, ama kontrat her ödemeyi tek seferlik ve tek onaylı işler.
 - **Tek executor**, yerelde çalışıyor; kapalıysa ödemeler gecikir (fon güvende, süre dolunca sahibine döner).
-- **Barındırılan canlı demo yok;** uygulama yerelde çalışıyor. Google OAuth istemcisi "Testing" modunda olduğu için yalnızca eklenen test kullanıcıları giriş yapabilir.
+- **Canlı demo erişimi sınırlı:** uygulama [monday-psi-smoky.vercel.app](https://monday-psi-smoky.vercel.app) adresinde yayında, ancak Google OAuth istemcisi "Testing" modunda olduğu için yalnızca eklenen test kullanıcıları giriş yapabilir.
 - Takvim **salt okunur**; gerçekleşen ödeme takvime geri yazılmıyor.
 - Adres defteri statik bir dosya; etkinlik–ödeme eşleşmesi tarayıcıda tutuluyor.
 - Paylaşılan testnet RPC'leri hız sınırına takılabiliyor; uygulama ve executor yedek RPC ile çalışıyor ve okuma sıklığını sınırlıyor.

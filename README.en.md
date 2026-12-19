@@ -15,9 +15,9 @@
 [![viem](https://img.shields.io/badge/viem%20%2B%20wagmi-2%20%2F%203-047857?style=flat-square)](app/lib/wagmi.ts)
 [![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-4285F4?style=flat-square&logo=googlegemini&logoColor=white)](app/app/api/parse/route.ts)
 
-[**Contract (Explorer)**](https://testnet.monadvision.com/address/0xA45F7e6835525F0Ed4D92807FA54674F3817339c) · [How it works](#how-it-works) · [Why blockchain?](#why-blockchain) · [Why Monad?](#why-monad) · [Verify](#demo--verification)
+[**Live demo**](https://monday-psi-smoky.vercel.app) · [**Contract (Explorer)**](https://testnet.monadvision.com/address/0xA45F7e6835525F0Ed4D92807FA54674F3817339c) · [How it works](#how-it-works) · [Why blockchain?](#why-blockchain) · [Why Monad?](#why-monad) · [Verify](#demo--verification)
 
-<sub>Built for Monad Blitz Kayseri V2. The app currently runs locally; there is no hosted live demo.</sub>
+<sub>Built for Monad Blitz Kayseri V2. Live demo: [monday-psi-smoky.vercel.app](https://monday-psi-smoky.vercel.app) (Google sign-in is currently limited to added test users).</sub>
 
 </div>
 
@@ -333,6 +333,8 @@ In MonDay the AI is a **suggestion** component; financial authority never comes 
 
 ## Demo & verification
 
+**Live app:** [monday-psi-smoky.vercel.app](https://monday-psi-smoky.vercel.app). The Google OAuth client is in "Testing" mode, so only accounts on the **Test users** list can sign in.
+
 **Independent on-chain verification (without running the app)**
 
 1. Open the contract: [`0xA45F…339c` on MonadVision](https://testnet.monadvision.com/address/0xA45F7e6835525F0Ed4D92807FA54674F3817339c). You will see the transactions sent to it: users' scheduling transactions and the executor's execution transactions (executor address `0x93F6…9EBE`).
@@ -458,7 +460,7 @@ Recipient names resolve from [`app/data/address-book.json`](app/data/address-boo
 - **Monad testnet** only, and only the native token **MON**.
 - **Recurring payments and multisig are not implemented.** The AI parses these fields and shows them on the confirmation card, but the contract treats every payment as one-off and single-approval.
 - **Single executor**, running locally; if it is down, payments are delayed (funds stay safe and return to the owner after expiry).
-- **No hosted live demo;** the app runs locally. The Google OAuth client is in "Testing" mode, so only added test users can sign in.
+- **Limited live demo access:** the app is hosted at [monday-psi-smoky.vercel.app](https://monday-psi-smoky.vercel.app), but the Google OAuth client is in "Testing" mode, so only added test users can sign in.
 - The calendar is **read-only**; executed payments are not written back to it.
 - The address book is a static file; the event-to-payment mapping lives in the browser.
 - Shared testnet RPCs can hit rate limits; the app and the executor use fallback RPCs and limit polling.
