@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { AlertCircle, CalendarDays, RefreshCw, Sparkles } from "lucide-react";
+import { parseErrorText } from "@/lib/errors";
 import type { CalendarItem } from "@/app/api/calendar/route";
 import type { ParsedIntent } from "@/lib/intent";
 import { saveLink, type Link } from "@/lib/links";
@@ -46,9 +48,9 @@ export default function CalendarPanel({
         body: JSON.stringify({ text, eventStart: ev.start }),
       });
       const j = await r.json();
-      setParsed((p) => ({ ...p, [ev.id]: r.ok ? { intent: j } : { error: j.error ?? "Hata" } }));
+      setParsed((p) => ({ ...p, [ev.id]: r.ok ? { intent: j } : { error: parseErrorText(r.status) } }));
     } catch (e) {
-      setParsed((p) => ({ ...p, [ev.id]: { error: String(e) } }));
+      setParsed((p) => ({ ...p, [ev.id]: { error: e instanceof TypeError ? "Bağlantı kurulamadı. Tekrar dene." : parseErrorText(0) } }));
     }
   }
 
@@ -56,18 +58,21 @@ export default function CalendarPanel({
     <section className="space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Takvim etkinlikleri</h2>
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-brand">
+            <CalendarDays size={19} className="text-accent" /> Takvim etkinlikleri
+          </h2>
           <p className="text-sm text-muted">Önümüzdeki 14 gün, sadece senin oluşturduğun etkinlikler.</p>
         </div>
         <button
           onClick={onRefresh}
           disabled={loading}
-          className="rounded-full bg-accent/10 px-3.5 py-1.5 text-xs font-medium text-accent-soft hover:bg-accent/15 disabled:opacity-60"
+          className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-xs font-medium text-brand shadow-card hover:bg-raised disabled:opacity-60"
         >
+          <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
           {loading ? "Taranıyor…" : "Takvimi tara"}
         </button>
       </div>
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <ErrorNote text={error} />}
       {events && events.length === 0 && <p className="text-sm text-faint">Önümüzdeki 14 günde etkinlik yok.</p>}
 
       <ul className="space-y-3">
@@ -90,7 +95,7 @@ export default function CalendarPanel({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="truncate font-medium">{ev.summary || "(başlıksız)"}</div>
+                  <div className="truncate font-medium text-brand">{ev.summary || "(başlıksız)"}</div>
                   <div className="text-sm text-muted">
                     {fmt(ev.start)} · <Countdown to={ev.start} />
                   </div>
@@ -111,8 +116,9 @@ export default function CalendarPanel({
                   <button
                     onClick={() => parse(ev)}
                     disabled={st?.loading}
-                    className="shrink-0 rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
+                    className="flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-accent-hover hover:shadow-md disabled:opacity-60"
                   >
+                    <Sparkles size={15} className={st?.loading ? "animate-pulse" : ""} />
                     {st?.loading ? "Analiz ediliyor…" : "AI ile analiz et"}
                   </button>
                 )}
@@ -120,7 +126,7 @@ export default function CalendarPanel({
 
               {(link || st?.intent || st?.loading) && <Flow payment={payment} linked={!!link} analyzed={!!st?.intent} />}
 
-              {!link && st?.error && <p className="mt-3 text-sm text-danger">{st.error}</p>}
+              {!link && st?.error && <div className="mt-3"><ErrorNote text={st.error} /></div>}
               <AnimatePresence initial={false}>
                 {!link && st?.intent && (
                   <IntentCard
@@ -175,7 +181,7 @@ function IntentCard({
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0 }}
       transition={{ type: "spring", stiffness: 320, damping: 32 }}
-      className="mt-4 overflow-hidden rounded-2xl bg-bg p-4"
+      className="mt-4 overflow-hidden rounded-2xl border border-line bg-raised p-4"
     >
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
         {rows.map(([k, v]) => (
@@ -236,5 +242,18 @@ function Flow({ payment, linked, analyzed }: { payment: Payment | undefined; lin
         ))}
       </ol>
     </div>
+  );
+}
+
+export function ErrorNote({ text }: { text: string }) {
+  return (
+    <motion.p
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="flex items-start gap-2 rounded-2xl bg-danger/[0.07] px-3.5 py-2.5 text-sm text-danger"
+    >
+      <AlertCircle size={16} className="mt-0.5 shrink-0" />
+      {text}
+    </motion.p>
   );
 }

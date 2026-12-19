@@ -4,6 +4,7 @@ import { isAddress, parseEther } from "viem";
 import { useAccount, useSendTransaction, useWaitForTransactionReceipt } from "wagmi";
 import ConnectButton from "@/components/ConnectButton";
 import { explorerTx, monadTestnet } from "@/lib/chain";
+import { walletErrorText } from "@/lib/errors";
 
 // Sadece geliştirme: ekip cüzdanlarına (deployer/executor) gas için test MON göndermek.
 const PRESETS = [
@@ -59,7 +60,7 @@ function SendRow({ label, to }: { label: string; to: `0x${string}` }) {
           Explorer
         </a>
       )}
-      {error && <p className="text-xs text-danger">{(error as { shortMessage?: string }).shortMessage ?? error.message}</p>}
+      {error && <p className="text-xs text-danger">{walletErrorText(error)}</p>}
     </div>
   );
 }

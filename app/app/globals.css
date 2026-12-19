@@ -1,29 +1,33 @@
 @import "tailwindcss";
 
-/* MonDay — açık tema, Apple sistem renkleri. Tek vurgu: mavi. */
+/* MonDay — açık fintech teması: petrol yeşili, mint vurgu. */
 @theme {
-  --color-bg: #f5f5f7;
+  --color-bg: #f5f7f4;
   --color-surface: #ffffff;
-  --color-raised: #fbfbfd;
-  --color-line: #e8e8ed;
-  --color-line-strong: #d2d2d7;
-  --color-ink: #1d1d1f;
-  --color-muted: #6e6e73;
-  --color-faint: #86868b;
+  --color-raised: #f9faf8;
+  --color-line: #e6ebe7;
+  --color-line-strong: #d3dbd5;
+  --color-ink: #0b1f1a;
+  --color-muted: #5b6b66;
+  --color-faint: #8a9893;
 
-  --color-accent: #0071e3;
-  --color-accent-hover: #0077ed;
-  --color-accent-soft: #0066cc;
+  --color-brand: #073b32;
+  --color-brand-soft: #0d4a3f;
+  --color-mint: #5fffc0;
+  --color-accent: #047857;
+  --color-accent-hover: #05664a;
+  --color-accent-soft: #047857;
 
-  --color-ok: #248a3d;
-  --color-warn: #b25000;
-  --color-danger: #d70015;
-  --color-idle: #c7c7cc;
+  --color-ok: #047857;
+  --color-warn: #b45309;
+  --color-danger: #c2410c;
+  --color-idle: #e3e8e4;
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.04);
-  --shadow-float: 0 2px 6px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.10);
+  --shadow-card: 0 1px 2px rgb(7 59 50 / 0.04), 0 6px 20px rgb(7 59 50 / 0.05);
+  --shadow-float: 0 4px 12px rgb(7 59 50 / 0.08), 0 20px 40px rgb(7 59 50 / 0.12);
 }
 
 :root {
@@ -33,18 +37,21 @@
 body {
   background: var(--color-bg);
   color: var(--color-ink);
-  letter-spacing: -0.011em;
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  background: color-mix(in oklab, var(--color-mint) 55%, transparent);
 }
 
 button {
-  transition: background-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
 }
 button:not(:disabled):active {
   transform: scale(0.97);
+}
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 /* FullCalendar (monarch, light) → MonDay */
@@ -56,17 +63,17 @@ button:not(:disabled):active {
   --fc-monarch-foreground: var(--color-ink);
   --fc-monarch-muted-foreground: var(--color-muted);
   --fc-monarch-faint-foreground: var(--color-faint);
-  --fc-monarch-primary: var(--color-accent);
+  --fc-monarch-primary: var(--color-brand);
   --fc-monarch-primary-foreground: #ffffff;
-  --fc-monarch-primary-over: var(--color-accent-hover);
-  --fc-monarch-primary-down: var(--color-accent);
-  --fc-monarch-secondary: #f0f0f3;
+  --fc-monarch-primary-over: var(--color-brand-soft);
+  --fc-monarch-primary-down: var(--color-brand);
+  --fc-monarch-secondary: var(--color-raised);
   --fc-monarch-secondary-foreground: var(--color-ink);
   --fc-monarch-secondary-over: var(--color-line);
   --fc-monarch-secondary-down: var(--color-line-strong);
-  --fc-monarch-selected: var(--color-surface);
-  --fc-monarch-selected-foreground: var(--color-ink);
-  --fc-monarch-highlight: color-mix(in oklab, var(--color-accent) 8%, transparent);
-  --fc-monarch-now: #ff3b30;
+  --fc-monarch-selected: var(--color-brand);
+  --fc-monarch-selected-foreground: #ffffff;
+  --fc-monarch-highlight: color-mix(in oklab, var(--color-mint) 18%, transparent);
+  --fc-monarch-now: var(--color-accent);
   --fc-monarch-outline: var(--color-accent);
 }

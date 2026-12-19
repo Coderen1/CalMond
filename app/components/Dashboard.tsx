@@ -9,8 +9,10 @@ import { contractReady } from "@/lib/contract";
 import { useLinks } from "@/lib/links";
 import { PaymentStatus, STATUS_META, usePayments, type Payment } from "@/lib/payments";
 import { nameFor } from "@/lib/addressBook";
+import { calendarErrorText } from "@/lib/errors";
 import CalendarPanel, { fmt } from "./CalendarPanel";
-import Countdown from "./Countdown";
+import RollingCountdown from "./RollingCountdown";
+import { ArrowRight, CalendarPlus, CalendarRange, CircleCheck, CircleSlash, Clock3, Link2, Lock } from "lucide-react";
 import CalendarView, { type CalEvent } from "./CalendarView";
 import PaymentsList from "./PaymentsList";
 import ExecutedToasts from "./ExecutedToasts";
@@ -25,7 +27,7 @@ async function fetchCalendar(): Promise<CalendarItem[]> {
   const r = await fetch("/api/calendar");
   const j = await r.json();
   if (r.status === 401) throw new HttpError(401, "Google oturumunun süresi doldu: çıkış yapıp tekrar giriş yap.");
-  if (!r.ok) throw new HttpError(r.status, j.error ?? r.statusText);
+  if (!r.ok) throw new HttpError(r.status, calendarErrorText(r.status));
   return j.items;
 }
 
@@ -112,7 +114,7 @@ export default function Dashboard() {
     return (
       <div className="mx-auto mt-24 max-w-lg text-center">
         <h2 className="text-3xl font-semibold">
-          Takviminiz, <span className="text-accent-soft">zincirde.</span>
+          Takviminiz, <span className="text-accent">zincirde.</span>
         </h2>
         <p className="mt-4 text-muted">
           Google Takvim&apos;e &ldquo;Cuma 10:00 Ozan&apos;a 5 MON gönder&rdquo; yaz. MonDay etkinliği okur, sen cüzdanınla onaylarsın,
@@ -160,7 +162,9 @@ export default function Dashboard() {
           <section className="space-y-3">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold">Takvim</h2>
+                <h2 className="flex items-center gap-2 text-lg font-semibold text-brand">
+                  <CalendarRange size={19} className="text-accent" /> Takvim
+                </h2>
                 <p className="text-sm text-muted">Etkinliğin rengi, bağlı ödemenin zincirdeki durumunu gösterir.</p>
               </div>
               <Legend />
@@ -169,7 +173,9 @@ export default function Dashboard() {
           </section>
           <section className="space-y-3">
             <div>
-              <h2 className="text-lg font-semibold">Zincirdeki ödemeler</h2>
+              <h2 className="flex items-center gap-2 text-lg font-semibold text-brand">
+                <Link2 size={19} className="text-accent" /> Zincirdeki ödemeler
+              </h2>
               <p className="text-sm text-muted">
                 Cüzdanınla kilitlediğin ödemeler. Zamanı gelmeden iptal edebilirsin; çalışmazsa süre dolunca geri çekersin.
               </p>
@@ -202,61 +208,79 @@ function NextUp({
   const p = next ?? lastDone;
   const who = p ? (nameFor(p.recipient) ?? `${p.recipient.slice(0, 6)}…${p.recipient.slice(-4)}`) : null;
   const stateKey = p ? `${p.id}-${p.status}` : "empty";
+  const stats = [
+    { icon: Lock, label: "Kilitli", value: `${summary.locked} MON` },
+    { icon: Clock3, label: "Planlandı", value: summary.scheduled },
+    { icon: CircleCheck, label: "Gerçekleşti", value: summary.executed },
+    ...(summary.closed > 0 ? [{ icon: CircleSlash, label: "İptal / süresi doldu", value: summary.closed }] : []),
+  ];
   return (
-    <section className="rounded-3xl bg-surface px-6 py-7 shadow-card sm:px-9">
+    <section className="relative overflow-hidden rounded-[28px] bg-brand px-6 py-7 text-white shadow-float sm:px-9 sm:py-9">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-mint/10 blur-3xl"
+      />
       <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={stateKey}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ type: "spring", stiffness: 320, damping: 32 }}
-        className="flex flex-wrap items-end justify-between gap-6"
-      >
-        <div className="min-w-0">
-          <p className="text-sm text-muted">
-            {next ? "Sıradaki ödeme" : lastDone ? "Son gerçekleşen ödeme" : "Henüz planlanmış ödeme yok"}
-          </p>
-          {p ? (
-            <>
-              <p className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-                {formatEther(p.amount)} MON <span className="text-faint">→</span> {who}
-              </p>
-              <p className="mt-1 text-sm text-muted">
-                {title ? `${title} · ` : ""}
-                {fmt(Number(p.executeAfter) * 1000)}
-              </p>
-            </>
-          ) : (
-            <p className="mt-1 max-w-xl text-lg text-ink/80">
-              Google Takvim&apos;e &ldquo;Ozan&apos;a 0.01 MON gönder&rdquo; gibi bir etkinlik ekle, aşağıdan analiz et ve cüzdanınla onayla.
+        <motion.div
+          key={stateKey}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ type: "spring", stiffness: 320, damping: 32 }}
+          className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-6"
+        >
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-sm font-medium text-white/70">
+              {next ? <Clock3 size={16} className="text-mint" /> : lastDone ? <CircleCheck size={16} className="text-mint" /> : <CalendarPlus size={16} className="text-mint" />}
+              {next ? "Sıradaki ödeme" : lastDone ? "Son gerçekleşen ödeme" : "Henüz planlanmış ödeme yok"}
             </p>
-          )}
-        </div>
-        {next ? (
-          <div className="text-right">
-            <p className="text-sm text-muted">Kalan süre</p>
-            <p className="text-4xl font-semibold sm:text-5xl">
-              <Countdown to={new Date(Number(next.executeAfter) * 1000).toISOString()} />
-            </p>
+            {p ? (
+              <>
+                <p className="mt-2 flex flex-wrap items-center gap-x-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+                  {formatEther(p.amount)} MON
+                  <ArrowRight className="text-mint" size={28} strokeWidth={2.25} />
+                  {who}
+                </p>
+                <p className="mt-2 text-sm text-white/60">
+                  {title ? `${title} · ` : ""}
+                  {fmt(Number(p.executeAfter) * 1000)}
+                </p>
+              </>
+            ) : (
+              <p className="mt-2 max-w-xl text-lg text-white/80">
+                Google Takvim&apos;e &ldquo;Ozan&apos;a 0.01 MON gönder&rdquo; gibi bir etkinlik ekle, aşağıdan analiz et ve cüzdanınla onayla.
+              </p>
+            )}
           </div>
-        ) : lastDone ? (
-          <p className="flex items-center gap-2 text-lg text-ok">
-            <span className="h-2.5 w-2.5 rounded-full bg-ok" /> Gerçekleşti
-          </p>
-        ) : null}
-      </motion.div>
+          {next ? (
+            <div className="text-left sm:text-right">
+              <p className="text-sm font-medium text-white/60">Kalan süre</p>
+              <RollingCountdown
+                to={new Date(Number(next.executeAfter) * 1000).toISOString()}
+                className="mt-1 text-5xl font-semibold text-mint sm:text-6xl"
+              />
+            </div>
+          ) : lastDone ? (
+            <motion.p
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 300, damping: 18 }}
+              className="flex items-center gap-2 rounded-full bg-mint px-4 py-2 text-base font-semibold text-brand"
+            >
+              <CircleCheck size={20} /> Gerçekleşti
+            </motion.p>
+          ) : null}
+        </motion.div>
       </AnimatePresence>
-      <p className="mt-6 border-t border-line pt-4 text-sm text-muted">
-        <span className="text-ink">{summary.locked} MON</span> kilitli ·{" "}
-        <span className="text-ink">{summary.scheduled}</span> planlandı ·{" "}
-        <span className="text-ink">{summary.executed}</span> gerçekleşti
-        {summary.closed > 0 && (
-          <>
-            {" "}· <span className="text-ink">{summary.closed}</span> iptal ya da süresi doldu
-          </>
-        )}
-      </p>
+      <div className="relative mt-7 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        {stats.map(({ icon: Icon, label, value }) => (
+          <div key={label} className="flex items-center gap-2 rounded-2xl bg-white/[0.07] px-3.5 py-2 text-sm">
+            <Icon size={15} className="text-mint" />
+            <span className="text-white/60">{label}</span>
+            <span className="ml-auto font-semibold tabular-nums sm:ml-1">{value}</span>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

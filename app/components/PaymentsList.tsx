@@ -8,6 +8,8 @@ import { explorerTx, monadTestnet } from "@/lib/chain";
 import { nameFor } from "@/lib/addressBook";
 import { PaymentStatus, STATUS_META, type Payment } from "@/lib/payments";
 import Countdown from "./Countdown";
+import { walletErrorText } from "@/lib/errors";
+import { ArrowUpRight, Ban, Inbox, Undo2 } from "lucide-react";
 import { fmt } from "./CalendarPanel";
 
 type Props = {
@@ -21,9 +23,10 @@ type Props = {
 export default function PaymentsList({ payments, txByPaymentId, titleByPaymentId, selectedId, onChanged }: Props) {
   if (payments.length === 0)
     return (
-      <p className="rounded-3xl border border-dashed border-line-strong p-6 text-center text-sm text-faint">
-        Henüz zincirde planlanmış ödeme yok. Sağdaki bir etkinliği AI ile analiz edip cüzdanla onayla.
-      </p>
+      <div className="flex flex-col items-center gap-2 rounded-[28px] border border-dashed border-line-strong px-6 py-8 text-center text-sm text-muted">
+        <Inbox size={22} className="text-faint" />
+        Henüz zincirde planlanmış ödeme yok. Soldaki bir etkinliği AI ile analiz edip cüzdanla onayla.
+      </div>
     );
 
   return (
@@ -38,17 +41,24 @@ export default function PaymentsList({ payments, txByPaymentId, titleByPaymentId
             key={id}
             id={`pay-${id}`}
             layout
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-surface px-5 py-3.5 shadow-card ${selectedId === id ? "ring-2 ring-accent" : ""}`}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            whileHover={{ y: -1 }}
+            transition={{ type: "spring", stiffness: 400, damping: 30 }}
+            className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-surface px-4 py-3.5 shadow-card hover:shadow-md sm:px-5 ${selectedId === id ? "ring-2 ring-accent" : ""}`}
           >
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: meta.color }} />
+            <span
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-semibold"
+              style={{ background: `color-mix(in oklab, ${meta.color} 18%, white)`, color: "#073b32" }}
+            >
+              #{id}
+            </span>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-medium">
+              <div className="truncate text-sm font-semibold text-brand">
                 {formatEther(p.amount)} MON → {nameFor(p.recipient) ?? `${p.recipient.slice(0, 6)}…${p.recipient.slice(-4)}`}
               </div>
               <div className="truncate text-xs text-muted">
-                #{id} · {titleByPaymentId.get(id) ?? fmt(due)}
+                {titleByPaymentId.get(id) ?? fmt(due)}
                 {titleByPaymentId.has(id) && ` · ${fmt(due)}`}
               </div>
             </div>
@@ -57,17 +67,20 @@ export default function PaymentsList({ payments, txByPaymentId, titleByPaymentId
                 <Countdown to={new Date(due).toISOString()} />
               </span>
             )}
-            <span className="text-sm text-ink/80">{meta.label}</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-raised px-2.5 py-1 text-xs font-medium text-ink/80">
+              <span className="h-2 w-2 rounded-full" style={{ background: meta.color }} />
+              {meta.label}
+            </span>
             {tx && (
-              <a href={explorerTx(tx)} target="_blank" rel="noreferrer" className="text-xs text-accent-soft underline">
-                Explorer
+              <a href={explorerTx(tx)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-xs font-medium text-accent hover:underline">
+                Explorer <ArrowUpRight size={13} />
               </a>
             )}
             {p.status === PaymentStatus.Scheduled && (
-              <ActionButton id={p.id} fn="cancelPayment" label="İptal et" onDone={onChanged} />
+              <ActionButton id={p.id} fn="cancelPayment" label="İptal et" icon={<Ban size={13} />} onDone={onChanged} />
             )}
             {p.status === PaymentStatus.Expired && (
-              <ActionButton id={p.id} fn="withdrawAvailableFunds" label="Fonu geri çek" onDone={onChanged} />
+              <ActionButton id={p.id} fn="withdrawAvailableFunds" label="Fonu geri çek" icon={<Undo2 size={13} />} onDone={onChanged} />
             )}
           </motion.li>
         );
@@ -80,8 +93,10 @@ function ActionButton({
   id,
   fn,
   label,
+  icon,
   onDone,
 }: {
+  icon: React.ReactNode;
   id: bigint;
   fn: "cancelPayment" | "withdrawAvailableFunds";
   label: string;
@@ -105,13 +120,14 @@ function ActionButton({
           writeContract({ abi: monDayAbi, address: monDayAddress!, functionName: fn, args: [id], chainId: monadTestnet.id })
         }
         disabled={busy || ok}
-        className="rounded-full bg-bg px-3 py-1 text-xs font-medium text-ink hover:bg-line disabled:opacity-50"
+        className="flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-ink hover:border-line-strong hover:bg-raised disabled:opacity-50"
       >
+        {icon}
         {isPending ? "Cüzdanda…" : receipt.isLoading ? "Onaylanıyor…" : label}
       </button>
       {error && (
-        <span className="max-w-40 truncate text-xs text-danger" title={error.message}>
-          {(error as { shortMessage?: string }).shortMessage ?? "Hata"}
+        <span className="max-w-56 text-xs text-danger" title={error.message}>
+          {walletErrorText(error)}
         </span>
       )}
     </span>

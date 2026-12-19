@@ -12,6 +12,8 @@ import { encodeFunctionData, formatEther, parseEther, parseEventLogs } from "vie
 import type { ParsedIntent } from "@/lib/intent";
 import { contractReady, monDayAbi, monDayAddress } from "@/lib/contract";
 import { explorerTx, monadTestnet } from "@/lib/chain";
+import { walletErrorText } from "@/lib/errors";
+import { ArrowUpRight, CircleCheck, Fuel, Loader2, Lock, TriangleAlert } from "lucide-react";
 
 /** Çalışma penceresi: executeAfter'dan sonra bu kadar süre içinde çalışmazsa fon sahibine çekilebilir. */
 export const EXPIRY_WINDOW_SEC = 24 * 3600;
@@ -81,15 +83,21 @@ export default function ScheduleButton({ intent, onScheduled }: Props) {
   if (hash) {
     return (
       <div className="mt-4 space-y-1 text-sm">
-        {receipt.isLoading && <p className="text-accent-soft">İşlem onay bekliyor…</p>}
+        {receipt.isLoading && (
+          <p className="flex items-center gap-2 text-accent">
+            <Loader2 size={15} className="animate-spin" /> İşlem zincirde onaylanıyor…
+          </p>
+        )}
         {receipt.isSuccess && receipt.data.status === "success" && (
-          <p className="text-ok">Planlandı: fonlar kontratta kilitli.</p>
+          <p className="flex items-center gap-2 font-medium text-ok">
+            <CircleCheck size={16} /> Planlandı: fonlar kontratta kilitli.
+          </p>
         )}
         {(receipt.isError || receipt.data?.status === "reverted") && (
-          <p className="text-danger">İşlem başarısız oldu.</p>
+          <p className="text-danger">İşlem zincirde tamamlanamadı. Bakiyeni ve zamanı kontrol edip tekrar dene.</p>
         )}
-        <a href={explorerTx(hash)} target="_blank" rel="noreferrer" className="text-accent-soft underline">
-          Explorer&apos;da gör
+        <a href={explorerTx(hash)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-accent hover:underline">
+          Explorer&apos;da gör <ArrowUpRight size={14} />
         </a>
       </div>
     );
@@ -108,34 +116,35 @@ export default function ScheduleButton({ intent, onScheduled }: Props) {
 
   return (
     <div>
-      <p className="mt-3 text-xs text-muted">
-        Tahmini ağ ücreti:{" "}
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-muted">
+        <Fuel size={13} /> Tahmini ağ ücreti:{" "}
         {fee !== null ? (
           <span className="font-mono text-ink">≈ {Number(formatEther(fee)).toPrecision(3)} MON</span>
         ) : gas.error ? (
-          <span className="text-danger">
-            hesaplanamadı ({(gas.error as { shortMessage?: string }).shortMessage ?? "işlem başarısız olabilir"})
+          <span className="text-danger" title={gas.error.message}>
+            hesaplanamadı. {walletErrorText(gas.error)}
           </span>
         ) : (
           "hesaplanıyor…"
         )}
       </p>
       {isPast && (
-        <p className="mt-1 text-xs text-warn">
-          Bu zaman geçmiş: onaylarsan executor ödemeyi hemen gerçekleştirir.
+        <p className="mt-1 flex items-center gap-1.5 text-xs text-warn">
+          <TriangleAlert size={13} /> Bu zaman geçmiş: onaylarsan executor ödemeyi hemen gerçekleştirir.
         </p>
       )}
       <button
         onClick={submit}
         disabled={isPending}
-        className={`${base} bg-accent hover:bg-accent-hover disabled:opacity-60`}
+        className={`${base} flex items-center gap-2 bg-accent shadow-sm hover:bg-accent-hover hover:shadow-md disabled:opacity-60`}
       >
+        {isPending ? <Loader2 size={16} className="animate-spin" /> : <Lock size={16} />}
         {isPending ? "Cüzdanda onay bekleniyor…" : `Cüzdanla onayla ve ${intent.amount} MON kilitle`}
       </button>
       {error && (
-        <p className="mt-2 text-xs text-danger">
-          {(error as { shortMessage?: string }).shortMessage ?? error.message.slice(0, 160)}{" "}
-          <button onClick={() => reset()} className="underline">tekrar dene</button>
+        <p className="mt-2 text-xs text-danger" title={error.message}>
+          {walletErrorText(error)}{" "}
+          <button onClick={() => reset()} className="font-medium underline">Tekrar dene</button>
         </p>
       )}
     </div>

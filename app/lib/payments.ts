@@ -11,13 +11,16 @@ export { PaymentStatus, type Payment };
 export type UiStatus = PaymentStatus | "calendar";
 
 export const STATUS_META: Record<string, { label: string; color: string }> = {
-  calendar: { label: "Takvim", color: "#e8e8ed" },
-  [PaymentStatus.Scheduled]: { label: "Planlandı", color: "#0071e3" },
-  [PaymentStatus.PendingApproval]: { label: "Onay bekliyor", color: "#5ac8fa" },
-  [PaymentStatus.Executed]: { label: "Gerçekleşti", color: "#34c759" },
-  [PaymentStatus.Cancelled]: { label: "İptal edildi", color: "#8e8e93" },
-  [PaymentStatus.Expired]: { label: "Süresi doldu", color: "#ff9f0a" },
+  calendar: { label: "Takvim", color: "#e3e8e4" },
+  [PaymentStatus.Scheduled]: { label: "Planlandı", color: "#047857" },
+  [PaymentStatus.PendingApproval]: { label: "Onay bekliyor", color: "#38bdf8" },
+  [PaymentStatus.Executed]: { label: "Gerçekleşti", color: "#5fffc0" },
+  [PaymentStatus.Cancelled]: { label: "İptal edildi", color: "#9aa6a1" },
+  [PaymentStatus.Expired]: { label: "Süresi doldu", color: "#f59e0b" },
 };
+
+/** Açık zeminli durum renkleri üzerinde koyu yazı. */
+export const LIGHT_STATUS_COLORS = new Set(["#e3e8e4", "#5fffc0", "#f59e0b"]);
 
 // RPC kotası paylaşılıyor (resmi RPC + Ankr): sadece zamanı yaklaşan ödeme varken sık oku.
 const SLOW_MS = 60_000;
